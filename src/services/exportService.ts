@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { getPieceDataUri, PieceCode } from '../assets/pieces/staunton';
+import { SITE_CONFIG } from '../config/site';
 import { BOARD_THEMES, CLASSIFICATION_META, CLASSIFICATION_ORDER } from '../config/themes';
 import { BoardThemeId, GameAnalysis, MoveClassification } from '../types/chess';
 import { formatEvalLabel } from './stockfishService';
@@ -16,7 +17,7 @@ export function buildAnnotatedPgn(analysis: GameAnalysis): string {
   const { game, moves } = analysis;
   const lines = [
     `[Event "${game.event || 'MoveGrades Analysis'}"]`,
-    `[Site "https://movegrades.com"]`,
+    `[Site "${SITE_CONFIG.siteUrl}"]`,
     `[Date "${game.date || new Date().toISOString().slice(0, 10)}"]`,
     `[White "${game.white}"]`,
     `[Black "${game.black}"]`,
@@ -75,7 +76,7 @@ export function buildMarkdownReport(analysis: GameAnalysis): string {
     ),
     '',
     '---',
-    '*Generated offline with [MoveGrades](https://movegrades.com)*',
+    `*Generated offline with [MoveGrades](${SITE_CONFIG.siteUrl})*`,
   ];
   return lines.join('\n');
 }
@@ -115,7 +116,7 @@ function roundRect(
 
 /**
  * Renders a crisp 1080x1920 (9:16) Share Card PNG ready for Instagram Reels,
- * YouTube Shorts, and WhatsApp with the movegrades.com watermark.
+ * YouTube Shorts, and WhatsApp with the configured site watermark.
  */
 export async function generateShareCardPng(
   analysis: GameAnalysis,
@@ -326,7 +327,7 @@ export async function generateShareCardPng(
   // Footer watermark
   ctx.fillStyle = '#F5C518';
   ctx.font = '800 32px "Plus Jakarta Sans", system-ui, sans-serif';
-  ctx.fillText('movegrades.com', 72, 1842);
+  ctx.fillText(SITE_CONFIG.siteDisplay, 72, 1842);
 
   ctx.fillStyle = '#64748B';
   ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';

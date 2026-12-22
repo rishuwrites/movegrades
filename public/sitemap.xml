@@ -1,62 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://movegrades.com/</loc>
+    <loc>https://rishuwrites.github.io/movegrades/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/import</loc>
+    <loc>https://rishuwrites.github.io/movegrades/import</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/analyze</loc>
+    <loc>https://rishuwrites.github.io/movegrades/analyze</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/mistakes</loc>
+    <loc>https://rishuwrites.github.io/movegrades/mistakes</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/brilliants</loc>
+    <loc>https://rishuwrites.github.io/movegrades/brilliants</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/benchmark</loc>
+    <loc>https://rishuwrites.github.io/movegrades/benchmark</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/openings</loc>
+    <loc>https://rishuwrites.github.io/movegrades/openings</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/play</loc>
+    <loc>https://rishuwrites.github.io/movegrades/play</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/domination</loc>
+    <loc>https://rishuwrites.github.io/movegrades/domination</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/download</loc>
+    <loc>https://rishuwrites.github.io/movegrades/download</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/privacy</loc>
+    <loc>https://rishuwrites.github.io/movegrades/privacy</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://movegrades.com/terms</loc>
+    <loc>https://rishuwrites.github.io/movegrades/terms</loc>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>

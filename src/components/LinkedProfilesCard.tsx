@@ -71,7 +71,7 @@ export const LinkedProfilesCard: React.FC<LinkedProfilesCardProps> = ({
         <div className="flex items-center gap-2.5">
           <UserCheck className="h-5 w-5 text-gold" />
           <div>
-            <h3 className="text-sm font-bold text-slate-100">Linked Chess Profiles</h3>
+            <h2 className="text-sm font-bold text-slate-100">Linked Chess Profiles</h2>
             <p className="text-xs text-slate-400">
               Save Chess.com &amp; Lichess handles for one-tap game sync
             </p>
@@ -88,10 +88,14 @@ export const LinkedProfilesCard: React.FC<LinkedProfilesCardProps> = ({
 
       <form onSubmit={handleSaveAndVerify} className={`grid gap-3 ${compact ? 'sm:grid-cols-2' : 'md:grid-cols-3'}`}>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-400">
+          <label
+            htmlFor="linked-chesscom-user"
+            className="mb-1 block text-[11px] font-semibold text-slate-400"
+          >
             Chess.com Username
           </label>
           <input
+            id="linked-chesscom-user"
             type="text"
             value={ccUser}
             onChange={(e) => setCcUser(e.target.value)}
@@ -106,10 +110,14 @@ export const LinkedProfilesCard: React.FC<LinkedProfilesCardProps> = ({
         </div>
 
         <div>
-          <label className="mb-1 block text-[11px] font-semibold text-slate-400">
+          <label
+            htmlFor="linked-lichess-user"
+            className="mb-1 block text-[11px] font-semibold text-slate-400"
+          >
             Lichess Username
           </label>
           <input
+            id="linked-lichess-user"
             type="text"
             value={liUser}
             onChange={(e) => setLiUser(e.target.value)}

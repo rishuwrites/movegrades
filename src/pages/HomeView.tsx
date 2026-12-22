@@ -19,11 +19,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AdBanner } from '../components/AdBanner';
 import { LinkedProfilesCard } from '../components/LinkedProfilesCard';
 import { useApp } from '../context/useApp';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 import { DEMO_GAMES } from '../data/demoGames';
 import { adService } from '../services/adService';
 import { DEPTH_PRESETS, analyzeGameWithStockfish } from '../services/analysisService';
 import { fetchChessComGamesMultiArchive } from '../services/importService';
-import { GameMetadata } from '../types/chess';
+import { parsePgnToGameMetadata } from '../services/importService';
+import { GameAnalysis, GameMetadata } from '../types/chess';
+
+const SAMPLE_DEMO_PGN = `[Event "MoveGrades Quick Demo"]
+[White "Demo White"]
+[Black "Demo Black"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 10. Qb3 Nce7 11. O-O O-O 12. Rfe1 c6 13. Ne4 Qb6 14. Nc5 Qxb3 15. Bxb3 b6 16. Nd3 1-0`;
 
 export const HomeView: React.FC = () => {
   const {
@@ -36,10 +45,47 @@ export const HomeView: React.FC = () => {
     preferences,
   } = useApp();
   const navigate = useNavigate();
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
   const [loadedGames, setLoadedGames] = useState<GameMetadata[]>([]);
   const [loadingMagnus, setLoadingMagnus] = useState(false);
   const [analyzingId, setAnalyzingId] = useState<string | null>(null);
   const [progressText, setProgressText] = useState('');
+  const [demoPgn, setDemoPgn] = useState(SAMPLE_DEMO_PGN);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const [demoResult, setDemoResult] = useState<GameAnalysis | null>(null);
+
+  const handleRunLiveDemo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setDemoError(null);
+    setDemoResult(null);
+    if (!demoPgn.trim()) {
+      setDemoError('Paste a valid PGN to run the in-browser demo.');
+      return;
+    }
+    let meta: GameMetadata;
+    try {
+      meta = parsePgnToGameMetadata(demoPgn.trim(), 'demo');
+    } catch {
+      setDemoError('Could not parse that PGN. Check move syntax and try again.');
+      return;
+    }
+    setAnalyzingId('live-demo');
+    setProgressText('Loading Stockfish 19...');
+    try {
+      const result = await analyzeGameWithStockfish(meta, 8, (p) => {
+        setProgressText(`Move ${p.completedPlies}/${p.totalPlies} (${p.currentMoveSan})`);
+      });
+      await refreshAnalyses();
+      setActiveAnalysis(result);
+      setDemoResult(result);
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : 'Demo analysis failed.');
+    } finally {
+      setAnalyzingId(null);
+      setProgressText('');
+    }
+  };
 
   const dueBlunders = blunderBank.filter((b) => b.nextReviewAt <= nowTs).length;
 
@@ -83,23 +129,19 @@ export const HomeView: React.FC = () => {
           <div className="max-w-2xl space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-3 py-1 text-xs font-bold text-gold">
               <Cpu className="h-3.5 w-3.5" />
-              100% Offline Stockfish 19 WASM • Zero Paywalls
+              {t.heroBadge}
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Every Move Graded. <span className="text-gold">Instantly.</span>
+              {t.heroTitleLead} <span className="text-gold">{t.heroTitleGold}</span>
             </h1>
-            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-              Analyze your Chess.com, Lichess, or PGN games locally on your device. Uncover
-              brilliancies, turn blunders into spaced-repetition drills, and export 9:16 review
-              cards.
-            </p>
+            <p className="text-sm leading-relaxed text-slate-300 sm:text-base">{t.heroSubtitle}</p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 to="/import"
                 className="inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-2.5 text-sm font-bold text-slate-950 shadow-glowGold hover:bg-yellow-300"
               >
                 <Download className="h-4 w-4" />
-                Import &amp; Grade Game
+                {t.ctaImport}
               </Link>
               {!Capacitor.isNativePlatform() && (
                 <Link
@@ -107,7 +149,7 @@ export const HomeView: React.FC = () => {
                   className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-4 py-2.5 text-sm font-semibold text-slate-100 hover:border-gold/40"
                 >
                   <Smartphone className="h-4 w-4 text-gold" />
-                  Get Android App
+                  {t.ctaDownload}
                 </Link>
               )}
             </div>
@@ -142,6 +184,82 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
+      {/* Live In-Browser PGN Demo */}
+      <section className="rounded-3xl border border-gold/25 bg-surface p-5 sm:p-6">
+        <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="text-base font-bold text-white sm:text-lg">{t.demoHeading}</h2>
+            <p className="text-xs text-slate-400">{t.demoSubtitle}</p>
+          </div>
+          <Link to="/how-it-works" className="text-xs font-semibold text-gold hover:underline">
+            {t.demoHowLink}
+          </Link>
+        </div>
+
+        <form onSubmit={(e) => void handleRunLiveDemo(e)} className="space-y-3">
+          <label htmlFor="home-live-pgn" className="sr-only">
+            Paste PGN for live in-browser review
+          </label>
+          <textarea
+            id="home-live-pgn"
+            rows={4}
+            value={demoPgn}
+            onChange={(e) => setDemoPgn(e.target.value)}
+            placeholder="1. e4 e5 2. Nf3 Nc6 ..."
+            className="w-full rounded-xl border border-borderSubtle bg-elevated p-3 font-mono text-xs text-slate-100 focus:border-gold focus:outline-none"
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="submit"
+              disabled={analyzingId !== null}
+              className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2 text-xs font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-60"
+            >
+              <Play className="h-3.5 w-3.5" />
+              {analyzingId === 'live-demo' ? progressText : t.demoBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setDemoPgn(SAMPLE_DEMO_PGN);
+                setDemoError(null);
+              }}
+              className="rounded-xl border border-borderSubtle bg-elevated px-3.5 py-2 text-xs font-semibold text-slate-200 hover:border-gold/40"
+            >
+              {t.demoReset}
+            </button>
+          </div>
+        </form>
+
+        {demoError && <p className="mt-2.5 text-xs font-semibold text-blunder">{demoError}</p>}
+
+        {demoResult && (
+          <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-best/30 bg-elevated p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-1 text-xs">
+              <div className="font-bold text-white">
+                {demoResult.game.white} vs {demoResult.game.black} ({demoResult.game.result})
+              </div>
+              <div className="flex flex-wrap gap-3 font-mono text-[11px] text-slate-300">
+                <span>
+                  White: <strong className="text-best">{demoResult.summary.whiteAccuracy.toFixed(1)}%</strong>{' '}
+                  (Est. {demoResult.summary.whiteEstimatedElo})
+                </span>
+                <span>
+                  Black: <strong className="text-gold">{demoResult.summary.blackAccuracy.toFixed(1)}%</strong>{' '}
+                  (Est. {demoResult.summary.blackEstimatedElo})
+                </span>
+                <span>Plies: {demoResult.moves.length}</span>
+              </div>
+            </div>
+            <Link
+              to="/analyze"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-best px-4 py-2 text-xs font-bold text-slate-950 hover:opacity-90"
+            >
+              Open Full Review <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        )}
+      </section>
+
       {/* MagnusCarlsen Chess.com Showcase & 100-Game CAPS2 Benchmark */}
       <section className="flex flex-col gap-4 rounded-2xl border border-gold/30 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
@@ -150,11 +268,11 @@ export const HomeView: React.FC = () => {
           </div>
           <div>
             <h2 className="text-base font-bold text-white">
-              MagnusCarlsen • Live Chess.com CAPS2 Comparison
+              MagnusCarlsen • Live MoveGrades Accuracy Comparison
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Load MagnusCarlsen’s reviewed Chess.com games or benchmark 100–200 games against
-              Chess.com’s official accuracy scores.
+              Load public games or benchmark 100–200 games to compare MoveGrades Accuracy estimates
+              against publicly reported game accuracy scores.
             </p>
           </div>
         </div>

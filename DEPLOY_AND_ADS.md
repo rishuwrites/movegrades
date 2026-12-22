@@ -1,6 +1,6 @@
 # MoveGrades — Zero-Cost Launch, Deployment, Firebase & Ads Guide
 
-This checklist takes **MoveGrades** (`https://movegrades.com` / `com.movegrades.app`) from local build to full public release with **$0 upfront** infrastructure cost.
+This checklist takes **MoveGrades** (configured via `VITE_SITE_URL`, default `https://rishuwrites.github.io/movegrades` / `com.movegrades.app`) from local build to full public release with **$0 upfront** infrastructure cost.
 
 ---
 
@@ -10,7 +10,7 @@ This checklist takes **MoveGrades** (`https://movegrades.com` / `com.movegrades.
 2. **Authentication → Sign-in method:**
    - Enable **Email/Password**.
    - Enable **Google** (set support email).
-   - Under **Settings → Authorized domains**, add `movegrades.com`, `www.movegrades.com`, and `localhost` (without protocol or port).
+   - Under **Settings → Authorized domains**, add your active host (e.g. `rishuwrites.github.io` today, and your custom domain + `www.` subdomain once purchased), plus `localhost` (without protocol or port).
 3. **Register Web App:**
    - Copy the Firebase config values into `.env` (see `.env.example`):
      - `VITE_FIREBASE_API_KEY`
@@ -40,7 +40,7 @@ MoveGrades requires **zero COOP/COEP headers** because it uses single-threaded S
 - **Cloudflare Pages** (recommended — unlimited bandwidth):
   - Build command: `npm run build`
   - Output directory: `dist`
-  - Connect custom domain `movegrades.com`
+  - Connect your custom domain later via `VITE_SITE_URL` and `VITE_CUSTOM_DOMAIN`
 - **Vercel / Netlify:**
   - Build command: `npm run build`
   - Output directory: `dist`
@@ -60,26 +60,32 @@ MoveGrades requires **zero COOP/COEP headers** because it uses single-threaded S
      "notes": "Initial public release"
    }
    ```
-3. Redeploy `dist/` so `https://movegrades.com/version.json` and `/download` serve the live APK link.
+3. Redeploy `dist/` (and push `public/version.json` to `main`) so the update check URL and `/download` serve the live APK link. See `RELEASE.md` for the exact routine.
 4. **CRITICAL KEYSTORE BACKUP:** Back up `android/movegrades-release.jks` and `android/keystore.properties` in a secure password manager/offline drive. Losing the keystore prevents installing future APK updates over existing installs.
 
 ---
 
-## 4. Switching From Test Ads to Production Ads (Later)
+## 4. Switching From Test Ads to Production Ads (Pre-Live Checklist)
 
-Currently, MoveGrades uses official Google test ad unit IDs (`useTestAds: true`).
+Currently, MoveGrades uses official Google test ad unit IDs (`useTestAds: true`) and does **not** load live production ads.
+
+Before switching `useTestAds` to `false`, complete **all** of these prerequisites:
+1. **EU / UK / India Consent:** Implement a certified CMP / Google User Messaging Platform (UMP) consent dialog for EEA/UK/Switzerland (and India DPDP notice) **before** personalized ads or advertising IDs load.
+2. **Domain & Verification Files:** Publish live `ads.txt` (AdSense) and `app-ads.txt` (AdMob) on your owned production domain with your real `pub-...` publisher ID.
+3. **Google Play Data Safety Answers (if distributing via Play Store):** Declare every SDK enabled in the release APK (AdMob Advertising ID / diagnostics, Firebase Auth email/user ID when configured, Cloud Firestore synced user data, and note that PGNs stay local during Stockfish analysis).
+4. **GPL-3.0 Licensing Decision:** Resolve Decision 1 in `DECISIONS.md` regarding bundling proprietary Google Mobile Ads SDK alongside Stockfish 19.
 
 - **Web (Google AdSense):**
-  1. Apply for AdSense once `movegrades.com` is live.
+  1. Apply for AdSense once your custom domain is live and owned.
   2. Put your publisher ID and slot IDs in `.env`:
      - `VITE_ADSENSE_CLIENT=ca-pub-...`
      - `VITE_ADSENSE_SLOT_HOME=...`
      - `VITE_ADSENSE_SLOT_IMPORT=...`
      - `VITE_ADSENSE_SLOT_ARCHIVE=...`
      - `VITE_ADSENSE_SLOT_REVIEW=...`
-  3. Update `public/ads.txt` with your `pub-...` ID and rebuild.
+  3. Update `public/ads.txt` (and `scripts/generate-site-meta.mjs`) with your `pub-...` ID and rebuild.
 - **Android (Google AdMob):**
   1. Note: AdMob requires linking a published **Google Play Store** listing before serving real production Android ads cleanly.
   2. Update `androidProdIds` and set `useTestAds: false` in `src/config/ads.ts`.
   3. Replace the test `com.google.android.gms.ads.APPLICATION_ID` value in `android/app/src/main/AndroidManifest.xml` with your real AdMob App ID.
-  4. Update `public/app-ads.txt` with your AdMob publisher ID.
+  4. Update `public/app-ads.txt` (and `scripts/generate-site-meta.mjs`) with your AdMob publisher ID.

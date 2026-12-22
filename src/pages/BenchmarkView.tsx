@@ -5,7 +5,7 @@ import { useApp } from '../context/useApp';
 import {
   BenchmarkGameResult,
   analyzeGameWithStockfish,
-  quickCaps2BenchmarkGame,
+  quickAccuracyBenchmarkGame,
 } from '../services/analysisService';
 import { fetchChessComGamesMultiArchive } from '../services/importService';
 import { GameMetadata } from '../types/chess';
@@ -48,7 +48,7 @@ export const BenchmarkView: React.FC = () => {
     abortRef.current = ctrl;
 
     try {
-      setStatus(`Fetching up to ${targetCount} Chess.com games with official CAPS2 for ${username}...`);
+      setStatus(`Fetching up to ${targetCount} public games with reference accuracy for ${username}...`);
       const games = await fetchChessComGamesMultiArchive(
         username,
         targetCount,
@@ -67,7 +67,7 @@ export const BenchmarkView: React.FC = () => {
         if (ctrl.signal.aborted) break;
         const g = games[i];
         setStatus(`Benchmarking game ${i + 1}/${games.length}: ${g.white} vs ${g.black}...`);
-        const res = await quickCaps2BenchmarkGame(g, depth, ctrl.signal);
+        const res = await quickAccuracyBenchmarkGame(g, depth, ctrl.signal);
         setResults((prev) => [...prev, res]);
       }
       setStatus(`Completed ${games.length} Chess.com games at Depth ${depth}.`);
@@ -96,11 +96,14 @@ export const BenchmarkView: React.FC = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white">
-          Chess.com CAPS2 Benchmark (100–200 Games)
+          MoveGrades Accuracy Benchmark (100–200 Games)
         </h1>
         <p className="text-xs text-slate-400">
-          Validate MoveGrades Expected Points CAPS2 directly against public Chess.com official{' '}
-          <code className="font-mono text-gold">accuracies</code> for MagnusCarlsen or any player
+          Compare MoveGrades Accuracy (weighted Expected Points formula:{' '}
+          <code className="font-mono text-gold">102 * exp(-0.082 * loss%) - 2</code> blended with a
+          power mean) against public{' '}
+          <code className="font-mono text-gold">accuracies</code> reported on Chess.com games.
+          Scores are independent estimates.
         </p>
       </div>
 
@@ -208,7 +211,7 @@ export const BenchmarkView: React.FC = () => {
           <div className="overflow-x-auto rounded-2xl border border-borderSubtle bg-surface p-4">
             <div className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
               <BarChart3 className="h-4 w-4 text-gold" />
-              Side-by-Side Comparison (MoveGrades CAPS2 vs Chess.com Official)
+              Side-by-Side Comparison (MoveGrades Accuracy vs Public Reference)
             </div>
             <table className="w-full text-left text-[11px] sm:text-xs">
               <thead className="border-b border-borderSubtle text-slate-400">

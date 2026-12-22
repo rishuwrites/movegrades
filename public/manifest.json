@@ -1,8 +1,8 @@
 {
   "name": "MoveGrades — Offline Chess Analysis Studio",
   "short_name": "MoveGrades",
-  "id": "https://movegrades.com/",
-  "description": "Every Move Graded. Instantly. 100% offline Stockfish 19 CAPS2 chess analysis, coach commentary, Blunder & Brilliant Banks, and shareable review cards.",
+  "id": "https://rishuwrites.github.io/movegrades/",
+  "description": "Every Move Graded. Instantly. 100% offline Stockfish 19 MoveGrades Accuracy chess analysis, coach commentary, Blunder & Brilliant Banks, and shareable review cards.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
