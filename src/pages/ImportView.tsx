@@ -314,8 +314,14 @@ export const ImportView: React.FC = () => {
           <div className="space-y-5">
             <form onSubmit={handleFetchChessCom} className="grid gap-3 sm:grid-cols-5">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-400">Username</label>
+                <label
+                  htmlFor="import-cc-username"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
+                  Username
+                </label>
                 <input
+                  id="import-cc-username"
                   type="text"
                   required
                   value={ccUser}
@@ -325,8 +331,14 @@ export const ImportView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-400">Year</label>
+                <label
+                  htmlFor="import-cc-year"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
+                  Year
+                </label>
                 <input
+                  id="import-cc-year"
                   type="number"
                   value={ccYear}
                   onChange={(e) => setCcYear(Number(e.target.value))}
@@ -334,8 +346,14 @@ export const ImportView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-400">Month</label>
+                <label
+                  htmlFor="import-cc-month"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
+                  Month
+                </label>
                 <select
+                  id="import-cc-month"
                   value={ccMonth}
                   onChange={(e) => setCcMonth(Number(e.target.value))}
                   className="w-full rounded-xl border border-borderSubtle bg-elevated px-3 py-2 text-sm text-white"
@@ -348,10 +366,14 @@ export const ImportView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-400">
+                <label
+                  htmlFor="import-cc-time-class"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
                   Time Control
                 </label>
                 <select
+                  id="import-cc-time-class"
                   value={ccTimeClass}
                   onChange={(e) => setCcTimeClass(e.target.value as typeof ccTimeClass)}
                   className="w-full rounded-xl border border-borderSubtle bg-elevated px-3 py-2 text-sm text-white"
@@ -390,11 +412,15 @@ export const ImportView: React.FC = () => {
             </form>
 
             <div className="border-t border-borderSubtle pt-4">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label
+                htmlFor="import-cc-game-url"
+                className="mb-1.5 block text-xs font-semibold text-slate-400"
+              >
                 Or Paste Any Chess.com Game URL / Live ID
               </label>
               <div className="flex gap-2">
                 <input
+                  id="import-cc-game-url"
                   type="text"
                   value={ccGameUrl}
                   onChange={(e) => setCcGameUrl(e.target.value)}
@@ -418,10 +444,14 @@ export const ImportView: React.FC = () => {
           <div className="space-y-5">
             <form onSubmit={handleFetchLichess} className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-slate-400">
+                <label
+                  htmlFor="import-li-username"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
                   Lichess Username
                 </label>
                 <input
+                  id="import-li-username"
                   type="text"
                   required
                   value={liUser}
@@ -431,8 +461,14 @@ export const ImportView: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-400">Speed</label>
+                <label
+                  htmlFor="import-li-speed"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
+                  Speed
+                </label>
                 <select
+                  id="import-li-speed"
                   value={liPerf}
                   onChange={(e) => setLiPerf(e.target.value as typeof liPerf)}
                   className="w-full rounded-xl border border-borderSubtle bg-elevated px-3 py-2 text-sm text-white"
@@ -445,8 +481,14 @@ export const ImportView: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-400">Rated</label>
+                <label
+                  htmlFor="import-li-rated"
+                  className="mb-1 block text-xs font-semibold text-slate-400"
+                >
+                  Rated
+                </label>
                 <select
+                  id="import-li-rated"
                   value={liRated}
                   onChange={(e) => setLiRated(e.target.value as typeof liRated)}
                   className="w-full rounded-xl border border-borderSubtle bg-elevated px-3 py-2 text-sm text-white"
@@ -469,11 +511,15 @@ export const ImportView: React.FC = () => {
             </form>
 
             <div className="border-t border-borderSubtle pt-4">
-              <label className="mb-1.5 block text-xs font-semibold text-slate-400">
+              <label
+                htmlFor="import-li-game-url"
+                className="mb-1.5 block text-xs font-semibold text-slate-400"
+              >
                 Or Paste Any Lichess Game URL / ID
               </label>
               <div className="flex gap-2">
                 <input
+                  id="import-li-game-url"
                   type="text"
                   value={liGameUrl}
                   onChange={(e) => setLiGameUrl(e.target.value)}
@@ -496,8 +542,11 @@ export const ImportView: React.FC = () => {
         {tab === 'manual' && (
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-300">Paste PGN</label>
+              <label htmlFor="import-manual-pgn" className="block text-xs font-bold text-slate-300">
+                Paste PGN
+              </label>
               <textarea
+                id="import-manual-pgn"
                 rows={7}
                 value={pgnInput}
                 onChange={(e) => setPgnInput(e.target.value)}
@@ -528,10 +577,11 @@ export const ImportView: React.FC = () => {
             </div>
 
             <div className="space-y-3">
-              <label className="block text-xs font-bold text-slate-300">
+              <label htmlFor="import-manual-fen" className="block text-xs font-bold text-slate-300">
                 Or Paste FEN Position
               </label>
               <input
+                id="import-manual-fen"
                 type="text"
                 value={fenInput}
                 onChange={(e) => setFenInput(e.target.value)}
@@ -559,9 +609,9 @@ export const ImportView: React.FC = () => {
               >
                 <div>
                   <span className="font-mono text-xs font-bold text-gold">{g.eco}</span>
-                  <h3 className="mt-1 text-sm font-bold text-white">
+                  <h2 className="mt-1 text-sm font-bold text-white">
                     {g.white} vs {g.black}
-                  </h3>
+                  </h2>
                   <p className="mt-1 text-xs text-slate-400">{g.openingName}</p>
                 </div>
                 <button

@@ -9,7 +9,6 @@ import {
   Cloud,
   Download,
   Gamepad2,
-  Grid3X3,
   Home,
   Menu,
   PencilRuler,
@@ -48,7 +47,7 @@ const MOBILE_TABS = [
   { to: '/import', label: 'Import', icon: Download },
   { to: '/analyze', label: 'Analyze', icon: Activity },
   { to: '/mistakes', label: 'Mistakes', icon: Archive },
-  { to: '/settings', label: 'More', icon: Grid3X3 },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const FALLBACK_ANDROID_VERSION_CODE = 1;
