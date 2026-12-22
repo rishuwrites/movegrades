@@ -6,10 +6,11 @@ This document records open decisions that require the repository owner's choice 
 
 ## Decision 1: Project Licence & Stockfish 19 (GPL-3.0) Compliance
 
-**Current state:**
-- `package.json:16` still declares `"license": "ISC"`.
-- No root `LICENSE` file exists yet. (Not modified pending your choice.)
-- `stockfish@19.0.2` (**GPL-3.0**) is bundled directly in `public/stockfish/stockfish-19-lite-single.{js,wasm}` and inside the Android APK (`assets/public/stockfish/`).
+**Current state (RESOLVED — Option A selected):**
+- `package.json` updated to `"license": "GPL-3.0-or-later"`.
+- Root `LICENSE` contains the official GNU GPL-3.0 text.
+- Production proprietary AdMob remains **disabled** (`useTestAds: true`, zeroed prod IDs) to avoid the GPL-3.0 / proprietary-SDK conflict.
+- `stockfish@19.0.2` (**GPL-3.0**) is bundled in `public/stockfish/stockfish-19-lite-single.{js,wasm}` and inside the Android APK (`assets/public/stockfish/`).
 
 ### Option A — Whole Project Licensed Under GPL-3.0
 - **How it works:** Re-license MoveGrades source code under **GPL-3.0-or-later** (update `package.json`, add root `LICENSE` with full GPL-3.0 text).
@@ -38,9 +39,8 @@ This document records open decisions that require the repository owner's choice 
 - **Pros:** Lets you keep proprietary monetization (AdMob / AdSense) and your own app licence while staying transparent about Stockfish.
 - **Cons:** Higher legal nuance; **does NOT eliminate** the GPL-3.0 source-offer requirement for Stockfish; verify before commercial Play Store launch (this document is engineering analysis, not formal legal advice).
 
-### Recommended Next Step
-1. Choose **Option A** (full GPL-3.0, drop proprietary AdMob from Android APK) **or** **Option B** (separate-component UCI boundary, explicit Stockfish source offer + `THIRD_PARTY_NOTICES.md`, optional future review of downloading WASM on first run if using AdMob).
-2. Until you choose, `package.json` `"license"` remains unchanged (`ISC`) and no root `LICENSE` file has been added.
+### Decision Status
+- **Owner selected Option A (`GPL-3.0-or-later`).** Do **not** enable proprietary production AdMob inside GPL-3.0 Android APK builds without removing the conflict first.
 
 ---
 

@@ -290,6 +290,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </a>
           </span>
           <div className="flex items-center gap-4">
+            <a
+              href={SITE_CONFIG.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-gold"
+            >
+              Source Code (GPL-3.0)
+            </a>
             <Link to="/download" className="hover:text-gold">
               Get Android App
             </Link>

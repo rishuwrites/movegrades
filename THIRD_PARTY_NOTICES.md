@@ -2,7 +2,7 @@
 
 MoveGrades bundles or depends on the following open-source and third-party software packages. All copyrights remain with their respective owners.
 
-> **Note:** Project-level licensing for MoveGrades itself is currently pending owner selection in `DECISIONS.md`. This file does not replace the need for a root `LICENSE` file once decided.
+> **Licence:** MoveGrades is licensed under **GNU GPL-3.0-or-later** (see root `LICENSE`). Production proprietary AdMob ads remain disabled (`useTestAds: true`). Full source code is available at https://github.com/rishuwrites/movegrades.
 
 ## Bundled Chess Engine (Copyleft — GPL-3.0)
 

@@ -314,9 +314,18 @@ export const SettingsView: React.FC = () => {
         {statusMsg && <p className="text-xs text-best">{statusMsg}</p>}
 
         <div className="space-y-2 border-t border-borderSubtle pt-3 text-xs text-slate-400">
-          <div className="font-semibold text-slate-200">Open-Source Credits</div>
+          <div className="font-semibold text-slate-200">Open-Source Licence &amp; Credits</div>
           <p className="leading-relaxed">
-            Chess engine analysis runs locally using{' '}
+            MoveGrades is licensed under <strong>GPL-3.0-or-later</strong> —{' '}
+            <a
+              href="https://github.com/rishuwrites/movegrades"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold hover:underline"
+            >
+              View Source Code on GitHub
+            </a>
+            . Chess engine analysis runs locally using{' '}
             <a
               href="https://github.com/official-stockfish/Stockfish"
               target="_blank"
