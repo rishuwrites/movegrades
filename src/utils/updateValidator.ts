@@ -8,6 +8,7 @@ export interface ValidatedUpdateInfo {
 }
 
 export const DEFAULT_ALLOWED_APK_HOSTS = ['github.com', 'objects.githubusercontent.com'] as const;
+export const GITHUB_REPO_PREFIX = '/rishuwrites/movegrades/';
 
 const SHA256_HEX_RE = /^[a-f0-9]{64}$/i;
 
@@ -32,9 +33,31 @@ export function isAllowedApkUrl(rawUrl: string, allowedHosts: readonly string[])
   }
   if (parsed.protocol !== 'https:') return false;
   if (parsed.username || parsed.password) return false;
+
   const host = parsed.hostname.toLowerCase();
   const normalizedAllowed = new Set(allowedHosts.map((h) => h.trim().toLowerCase()));
-  return normalizedAllowed.has(host);
+  if (!normalizedAllowed.has(host)) return false;
+
+  // Reject path traversal tricks or encoded slashes targeting another repo
+  let decodedPath: string;
+  try {
+    decodedPath = decodeURIComponent(parsed.pathname);
+  } catch {
+    return false;
+  }
+  if (decodedPath.includes('..') || decodedPath.includes('\\')) return false;
+
+  // For github.com, strictly require the /rishuwrites/movegrades/ repository prefix
+  if (host === 'github.com') {
+    if (
+      !parsed.pathname.startsWith(GITHUB_REPO_PREFIX) ||
+      !decodedPath.startsWith(GITHUB_REPO_PREFIX)
+    ) {
+      return false;
+    }
+  }
+
+  return true;
 }
 
 export function validateUpdateManifest(

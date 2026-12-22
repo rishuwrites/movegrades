@@ -4,7 +4,7 @@
 
 - **Next planned release:** `v1.0.1` (`versionCode 2`)
 - **Current repo state (`android/app/build.gradle:16-17`):** `versionCode 1`, `versionName "1.0.0"` (NOT bumped yet)
-- **Current repo state (`src/components/Layout.tsx`):** `CURRENT_ANDROID_VERSION_CODE = 1` (must stay in sync with `versionCode`)
+- **Current repo state (`src/components/Layout.tsx`):** Reads native `versionCode` / `versionName` dynamically via `@capacitor/app` (`App.getInfo()`) with a safe fallback of `1` / `1.0.0`. After installing or updating `@capacitor/app`, run `npx cap sync android` before building Android.
 - **Package ID:** `com.movegrades.app` (`minSdk 23`, `targetSdk 35`)
 
 ---
@@ -63,9 +63,8 @@ Do **not** bump silently. Only bump right before building the next release (afte
 1. **`android/app/build.gradle` (lines 16–17):**
    - `versionCode`: integer, **must strictly increase** for every release (`1` → `2` for `v1.0.1`). Android refuses to install an APK with a lower or equal `versionCode`.
    - `versionName`: display string matching the release tag (`"1.0.0"` → `"1.0.1"`).
-2. **`src/components/Layout.tsx`:**
-   - Update `CURRENT_ANDROID_VERSION_CODE` to match `versionCode` (`1` → `2`) so the app stops showing the "Update Available" banner after the user installs `v1.0.1`.
-   - Update the sidebar footer version label (`v1.0.0` → `v1.0.1`).
+2. **`@capacitor/app` (`App.getInfo()`):**
+   - `Layout.tsx` reads `versionCode` and `versionName` directly from Android at runtime via `App.getInfo()` (safe fallback `1` / `1.0.0`). Always run `npx cap sync android` after adding/updating Capacitor plugins.
 3. **Rule of thumb:** Bump `versionCode` on **every** distributable APK build (even hotfixes). Never reuse a `versionCode`.
 
 ---

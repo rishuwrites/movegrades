@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { App as CapApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import {
   Activity,
@@ -50,35 +51,56 @@ const MOBILE_TABS = [
   { to: '/settings', label: 'More', icon: Grid3X3 },
 ];
 
-const CURRENT_ANDROID_VERSION_CODE = 1;
+const FALLBACK_ANDROID_VERSION_CODE = 1;
+const FALLBACK_APP_VERSION = '1.0.0';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, firebaseReady, setAuthModalOpen, blunderBank, brilliantBank, nowTs } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [updateBanner, setUpdateBanner] = useState<ValidatedUpdateInfo | null>(null);
+  const [appVersion, setAppVersion] = useState<string>(FALLBACK_APP_VERSION);
 
   const dueCount = blunderBank.filter((b) => b.nextReviewAt <= nowTs).length;
   const brilliantCount = brilliantBank.length;
 
-  // Non-blocking Android in-app update check with strict URL & host allow-list validation
+  // Non-blocking Android in-app update check using native App.getInfo() + strict URL/host allow-list
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let cancelled = false;
     const allowedHosts = buildAllowedApkHosts(
       SITE_CONFIG.customDomain ? [SITE_CONFIG.customDomain] : [],
     );
-    fetch(SITE_CONFIG.updateUrl, { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: unknown) => {
+
+    const checkForUpdates = async () => {
+      let currentVersionCode = FALLBACK_ANDROID_VERSION_CODE;
+      try {
+        const info = await CapApp.getInfo();
+        if (!cancelled && info.version) {
+          setAppVersion(info.version);
+        }
+        const parsedBuild = Number.parseInt(String(info.build), 10);
+        if (Number.isInteger(parsedBuild) && parsedBuild > 0) {
+          currentVersionCode = parsedBuild;
+        }
+      } catch {
+        // Safe fallback when App.getInfo() is unavailable
+      }
+
+      try {
+        const res = await fetch(SITE_CONFIG.updateUrl, { cache: 'no-store' });
+        if (!res.ok || cancelled) return;
+        const data: unknown = await res.json();
         if (cancelled) return;
-        const validated = validateUpdateManifest(data, CURRENT_ANDROID_VERSION_CODE, allowedHosts);
+        const validated = validateUpdateManifest(data, currentVersionCode, allowedHosts);
         if (validated) {
           setUpdateBanner(validated);
         }
-      })
-      .catch(() => {
+      } catch {
         // Silently skip when offline or when manifest fails validation
-      });
+      }
+    };
+
+    void checkForUpdates();
     return () => {
       cancelled = true;
     };
@@ -161,7 +183,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <Link to="/terms" className="hover:text-gold">
               Terms
             </Link>
-            <span className="font-mono">v1.0.0</span>
+            <span className="font-mono">v{appVersion}</span>
           </div>
         </div>
       </aside>
