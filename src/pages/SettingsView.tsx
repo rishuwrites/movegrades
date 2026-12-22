@@ -313,6 +313,42 @@ export const SettingsView: React.FC = () => {
 
         {statusMsg && <p className="text-xs text-best">{statusMsg}</p>}
 
+        <div className="space-y-2 border-t border-borderSubtle pt-3 text-xs text-slate-400">
+          <div className="font-semibold text-slate-200">Open-Source Credits</div>
+          <p className="leading-relaxed">
+            Chess engine analysis runs locally using{' '}
+            <a
+              href="https://github.com/official-stockfish/Stockfish"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold hover:underline"
+            >
+              Stockfish 19
+            </a>{' '}
+            (GPL-3.0, via{' '}
+            <a
+              href="https://github.com/nmrugg/stockfish.js"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold hover:underline"
+            >
+              stockfish.js
+            </a>
+            ). Additional libraries include React, React Router, chess.js, Lucide icons, Capacitor,
+            Firebase, and self-hosted Plus Jakarta Sans / JetBrains Mono fonts. Full notices are
+            listed in{' '}
+            <a
+              href="https://github.com/rishuwrites/movegrades/blob/main/THIRD_PARTY_NOTICES.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gold hover:underline"
+            >
+              THIRD_PARTY_NOTICES.md
+            </a>
+            .
+          </p>
+        </div>
+
         <div className="flex flex-wrap gap-4 border-t border-borderSubtle pt-3 text-xs text-slate-400">
           <Link to="/privacy" className="hover:text-gold">
             Privacy Policy
