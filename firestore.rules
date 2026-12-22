@@ -1,0 +1,619 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {uid} (must match authenticated user's request.auth.uid)
+    // Fields:
+    //   - uid: string (required, immutable, must equal request.auth.uid and {uid})
+    //   - email: string | null (optional, valid email format, <= 320 chars)
+    //   - displayName: string | null (optional, <= 120 chars)
+    //   - preferences: map (required, UserPreferences keys only)
+    //       - darkMode: bool
+    //       - boardTheme: string in ['classic-wood', 'chesscom-green', 'tournament-slate', 'burgundy-gold', 'midnight-blue']
+    //       - soundEnabled: bool
+    //       - hapticsEnabled: bool
+    //       - showArrows: bool
+    //       - showMoveBadges: bool
+    //       - adFreePro: bool
+    //       - proDepthUnlockedUntil: number (0 .. 9999999999999)
+    //       - consentStatus: string in ['unset', 'accepted', 'essential']
+    //       - defaultDepth: string in ['fast', 'deep', 'pro']
+    //   - linkedProfiles: map (required, LinkedProfiles keys only)
+    //       - chessComUsername: string (<= 64 chars)
+    //       - lichessUsername: string (<= 64 chars)
+    //       - chessComAvatar: string | null (optional, URL <= 500 chars)
+    //       - chessComRapid / chessComBlitz / chessComBullet: number | null (optional, 0 .. 5000)
+    //       - lichessRapid / lichessBlitz / lichessBullet: number | null (optional, 0 .. 5000)
+    //       - lastFetchedAt: number | null (optional, 0 .. 9999999999999)
+    //   - updatedAt: number (required, epoch ms > 0)
+    //
+    // Subcollection: users/{uid}/games
+    // Document ID: {gameId} (must match game.id)
+    // Fields:
+    //   - game: map (required, GameMetadata; game.id immutable & == {gameId}, pgn <= 100000 chars)
+    //   - depth: number (required, 1 .. 40)
+    //   - analyzedAt: number (required, 0 .. 9999999999999)
+    //   - moves: list (required, <= 800 AnalyzedMove entries)
+    //   - summary: map (required, GameSummaryStats)
+    //
+    // Subcollection: users/{uid}/blunders
+    // Document ID: {blunderId} (must match id)
+    // Fields:
+    //   - id: string (required, immutable, == {blunderId}, <= 160 chars)
+    //   - gameId: string (required, immutable, 1 .. 128 chars)
+    //   - gameTitle: string (required, <= 256 chars)
+    //   - fenBefore: string (required, 1 .. 128 chars)
+    //   - playedMoveSan: string (required, 1 .. 16 chars)
+    //   - playedMoveUci: string (required, 4 .. 8 chars)
+    //   - bestMoveSan: string (required, 1 .. 16 chars)
+    //   - bestMoveUci: string (required, 4 .. 8 chars)
+    //   - classification: string (required, in ['inaccuracy', 'mistake', 'miss', 'blunder'])
+    //   - color: string (required, in ['w', 'b'])
+    //   - ply: number (required, 1 .. 1000)
+    //   - coachComment: string (required, <= 1000 chars)
+    //   - evalDropLabel: string (required, <= 64 chars)
+    //   - repetitions: number (required, 0 .. 10000)
+    //   - intervalDays: number (required, 0 .. 36500)
+    //   - easeFactor: number (required, 1.0 .. 10.0)
+    //   - nextReviewAt: number (required, 0 .. 9999999999999)
+    //   - lastReviewedAt: number | null (optional, 0 .. 9999999999999)
+    //   - solvedCount: number (required, 0 .. 100000)
+    //   - createdAt: number (required, 0 .. 9999999999999)
+    //
+    // Subcollection: users/{uid}/brilliants
+    // Document ID: {brilliantId} (must match id)
+    // Fields:
+    //   - id: string (required, immutable, == {brilliantId}, 1 .. 160 chars)
+    //   - gameId: string (required, immutable, 1 .. 128 chars)
+    //   - gameTitle: string (required, <= 256 chars)
+    //   - fenBefore: string (required, 1 .. 128 chars)
+    //   - bestMoveSan: string (required, 1 .. 16 chars)
+    //   - bestMoveUci: string (required, 4 .. 8 chars)
+    //   - classification: string (required, in ['brilliant', 'great'])
+    //   - color: string (required, in ['w', 'b'])
+    //   - ply: number (required, 1 .. 1000)
+    //   - coachHeadline: string (required, <= 256 chars)
+    //   - coachComment: string (required, <= 1000 chars)
+    //   - evalLabel: string (required, <= 64 chars)
+    //   - repetitions: number (required, 0 .. 10000)
+    //   - intervalDays: number (required, 0 .. 36500)
+    //   - easeFactor: number (required, 1.0 .. 10.0)
+    //   - nextReviewAt: number (required, 0 .. 9999999999999)
+    //   - lastReviewedAt: number | null (optional, 0 .. 9999999999999)
+    //   - solvedCount: number (required, 0 .. 100000)
+    //   - createdAt: number (required, 0 .. 9999999999999)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isValidMap(mapData, allowedKeys) {
+      return mapData is map && mapData.keys().hasOnly(allowedKeys);
+    }
+
+    function isValidOptionalRating(obj, key) {
+      return !(key in obj) || obj[key] == null ||
+        (obj[key] is number && obj[key] >= 0 && obj[key] <= 5000);
+    }
+
+    function isValidOptionalEpochMs(obj, key) {
+      return !(key in obj) || obj[key] == null ||
+        (obj[key] is number && obj[key] >= 0 && obj[key] <= 9999999999999);
+    }
+
+    function isValidOptionalShortString(obj, key, maxLen) {
+      return !(key in obj) || obj[key] == null ||
+        (obj[key] is string && obj[key].size() <= maxLen);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidPreferences(prefs) {
+      return isValidMap(prefs, [
+        'darkMode',
+        'boardTheme',
+        'soundEnabled',
+        'hapticsEnabled',
+        'showArrows',
+        'showMoveBadges',
+        'adFreePro',
+        'proDepthUnlockedUntil',
+        'consentStatus',
+        'defaultDepth'
+      ]) &&
+      (!('darkMode' in prefs) || prefs.darkMode is bool) &&
+      (!('boardTheme' in prefs) || (
+        prefs.boardTheme is string &&
+        prefs.boardTheme in [
+          'classic-wood',
+          'chesscom-green',
+          'tournament-slate',
+          'burgundy-gold',
+          'midnight-blue'
+        ]
+      )) &&
+      (!('soundEnabled' in prefs) || prefs.soundEnabled is bool) &&
+      (!('hapticsEnabled' in prefs) || prefs.hapticsEnabled is bool) &&
+      (!('showArrows' in prefs) || prefs.showArrows is bool) &&
+      (!('showMoveBadges' in prefs) || prefs.showMoveBadges is bool) &&
+      (!('adFreePro' in prefs) || prefs.adFreePro is bool) &&
+      (!('proDepthUnlockedUntil' in prefs) || (
+        prefs.proDepthUnlockedUntil is number &&
+        prefs.proDepthUnlockedUntil >= 0 &&
+        prefs.proDepthUnlockedUntil <= 9999999999999
+      )) &&
+      (!('consentStatus' in prefs) || (
+        prefs.consentStatus is string &&
+        prefs.consentStatus in ['unset', 'accepted', 'essential']
+      )) &&
+      (!('defaultDepth' in prefs) || (
+        prefs.defaultDepth is string &&
+        prefs.defaultDepth in ['fast', 'deep', 'pro']
+      ));
+    }
+
+    function isValidLinkedProfiles(lp) {
+      return isValidMap(lp, [
+        'chessComUsername',
+        'lichessUsername',
+        'chessComAvatar',
+        'chessComRapid',
+        'chessComBlitz',
+        'chessComBullet',
+        'lichessRapid',
+        'lichessBlitz',
+        'lichessBullet',
+        'lastFetchedAt'
+      ]) &&
+      (!('chessComUsername' in lp) || (lp.chessComUsername is string && lp.chessComUsername.size() <= 64)) &&
+      (!('lichessUsername' in lp) || (lp.lichessUsername is string && lp.lichessUsername.size() <= 64)) &&
+      (!('chessComAvatar' in lp) || lp.chessComAvatar == null || (
+        lp.chessComAvatar is string &&
+        lp.chessComAvatar.size() <= 500 &&
+        (lp.chessComAvatar == '' || isValidUrl(lp.chessComAvatar))
+      )) &&
+      isValidOptionalRating(lp, 'chessComRapid') &&
+      isValidOptionalRating(lp, 'chessComBlitz') &&
+      isValidOptionalRating(lp, 'chessComBullet') &&
+      isValidOptionalRating(lp, 'lichessRapid') &&
+      isValidOptionalRating(lp, 'lichessBlitz') &&
+      isValidOptionalRating(lp, 'lichessBullet') &&
+      isValidOptionalEpochMs(lp, 'lastFetchedAt');
+    }
+
+    function isValidUserProfile(data, uid) {
+      return hasOnlyAllowedFields([
+        'uid',
+        'email',
+        'displayName',
+        'preferences',
+        'linkedProfiles',
+        'updatedAt'
+      ]) &&
+      hasRequiredFields([
+        'uid',
+        'preferences',
+        'linkedProfiles',
+        'updatedAt'
+      ]) &&
+      data.uid is string &&
+      data.uid == uid &&
+      data.uid == request.auth.uid &&
+      (!('email' in data) || data.email == null || (
+        data.email is string &&
+        data.email.size() > 0 &&
+        data.email.size() <= 320 &&
+        isValidEmail(data.email)
+      )) &&
+      (!('displayName' in data) || data.displayName == null || (
+        data.displayName is string &&
+        data.displayName.size() <= 120
+      )) &&
+      isValidPreferences(data.preferences) &&
+      isValidLinkedProfiles(data.linkedProfiles) &&
+      data.updatedAt is number &&
+      data.updatedAt > 0 &&
+      data.updatedAt <= 9999999999999;
+    }
+
+    function isValidGameMetadata(g, gameId) {
+      return isValidMap(g, [
+        'id',
+        'source',
+        'white',
+        'black',
+        'whiteElo',
+        'blackElo',
+        'result',
+        'date',
+        'timeControl',
+        'event',
+        'url',
+        'eco',
+        'openingName',
+        'pgn',
+        'initialFen',
+        'createdAt'
+      ]) &&
+      g.keys().hasAll([
+        'id',
+        'source',
+        'white',
+        'black',
+        'result',
+        'pgn',
+        'createdAt'
+      ]) &&
+      g.id is string &&
+      g.id == gameId &&
+      g.id.size() >= 1 &&
+      g.id.size() <= 128 &&
+      g.source is string &&
+      g.source in ['demo', 'chesscom', 'lichess', 'pgn', 'fen', 'editor', 'play'] &&
+      g.white is string && g.white.size() <= 120 &&
+      g.black is string && g.black.size() <= 120 &&
+      g.result is string && g.result.size() <= 32 &&
+      g.pgn is string && g.pgn.size() <= 100000 &&
+      g.createdAt is number && g.createdAt >= 0 && g.createdAt <= 9999999999999 &&
+      isValidOptionalRating(g, 'whiteElo') &&
+      isValidOptionalRating(g, 'blackElo') &&
+      isValidOptionalShortString(g, 'date', 64) &&
+      isValidOptionalShortString(g, 'timeControl', 64) &&
+      isValidOptionalShortString(g, 'event', 256) &&
+      isValidOptionalShortString(g, 'eco', 32) &&
+      isValidOptionalShortString(g, 'openingName', 256) &&
+      isValidOptionalShortString(g, 'initialFen', 128) &&
+      (!('url' in g) || g.url == null || (
+        g.url is string &&
+        g.url.size() <= 512 &&
+        (g.url == '' || isValidUrl(g.url))
+      ));
+    }
+
+    function isValidPhaseAccuracy(p) {
+      return isValidMap(p, ['opening', 'middlegame', 'endgame']) &&
+        p.keys().hasAll(['opening', 'middlegame', 'endgame']) &&
+        (p.opening == null || (p.opening is number && p.opening >= 0 && p.opening <= 100)) &&
+        (p.middlegame == null || (p.middlegame is number && p.middlegame >= 0 && p.middlegame <= 100)) &&
+        (p.endgame == null || (p.endgame is number && p.endgame >= 0 && p.endgame <= 100));
+    }
+
+    function isValidClassificationCounts(c) {
+      return isValidMap(c, [
+        'brilliant',
+        'great',
+        'best',
+        'excellent',
+        'good',
+        'book',
+        'inaccuracy',
+        'mistake',
+        'miss',
+        'blunder'
+      ]) &&
+      c.keys().hasAll([
+        'brilliant',
+        'great',
+        'best',
+        'excellent',
+        'good',
+        'book',
+        'inaccuracy',
+        'mistake',
+        'miss',
+        'blunder'
+      ]) &&
+      c.brilliant is number && c.brilliant >= 0 && c.brilliant <= 1000 &&
+      c.great is number && c.great >= 0 && c.great <= 1000 &&
+      c.best is number && c.best >= 0 && c.best <= 1000 &&
+      c.excellent is number && c.excellent >= 0 && c.excellent <= 1000 &&
+      c.good is number && c.good >= 0 && c.good <= 1000 &&
+      c.book is number && c.book >= 0 && c.book <= 1000 &&
+      c.inaccuracy is number && c.inaccuracy >= 0 && c.inaccuracy <= 1000 &&
+      c.mistake is number && c.mistake >= 0 && c.mistake <= 1000 &&
+      c.miss is number && c.miss >= 0 && c.miss <= 1000 &&
+      c.blunder is number && c.blunder >= 0 && c.blunder <= 1000;
+    }
+
+    function isValidGameSummary(s) {
+      return isValidMap(s, [
+        'whiteAccuracy',
+        'blackAccuracy',
+        'whiteEstimatedElo',
+        'blackEstimatedElo',
+        'whitePhases',
+        'blackPhases',
+        'whiteCounts',
+        'blackCounts',
+        'turningPointPly'
+      ]) &&
+      s.keys().hasAll([
+        'whiteAccuracy',
+        'blackAccuracy',
+        'whiteEstimatedElo',
+        'blackEstimatedElo',
+        'whitePhases',
+        'blackPhases',
+        'whiteCounts',
+        'blackCounts',
+        'turningPointPly'
+      ]) &&
+      s.whiteAccuracy is number && s.whiteAccuracy >= 0 && s.whiteAccuracy <= 100 &&
+      s.blackAccuracy is number && s.blackAccuracy >= 0 && s.blackAccuracy <= 100 &&
+      s.whiteEstimatedElo is number && s.whiteEstimatedElo >= 0 && s.whiteEstimatedElo <= 5000 &&
+      s.blackEstimatedElo is number && s.blackEstimatedElo >= 0 && s.blackEstimatedElo <= 5000 &&
+      isValidPhaseAccuracy(s.whitePhases) &&
+      isValidPhaseAccuracy(s.blackPhases) &&
+      isValidClassificationCounts(s.whiteCounts) &&
+      isValidClassificationCounts(s.blackCounts) &&
+      (s.turningPointPly == null || (
+        s.turningPointPly is number &&
+        s.turningPointPly >= 0 &&
+        s.turningPointPly <= 1000
+      ));
+    }
+
+    function isValidGameAnalysis(data, gameId) {
+      return hasOnlyAllowedFields([
+        'game',
+        'depth',
+        'analyzedAt',
+        'moves',
+        'summary'
+      ]) &&
+      hasRequiredFields([
+        'game',
+        'depth',
+        'analyzedAt',
+        'moves',
+        'summary'
+      ]) &&
+      isValidGameMetadata(data.game, gameId) &&
+      data.depth is number && data.depth >= 1 && data.depth <= 40 &&
+      data.analyzedAt is number && data.analyzedAt >= 0 && data.analyzedAt <= 9999999999999 &&
+      isValidList(data.moves, 800) &&
+      isValidGameSummary(data.summary);
+    }
+
+    function isValidBlunderItem(data, blunderId) {
+      return hasOnlyAllowedFields([
+        'id',
+        'gameId',
+        'gameTitle',
+        'fenBefore',
+        'playedMoveSan',
+        'playedMoveUci',
+        'bestMoveSan',
+        'bestMoveUci',
+        'classification',
+        'color',
+        'ply',
+        'coachComment',
+        'evalDropLabel',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'lastReviewedAt',
+        'solvedCount',
+        'createdAt'
+      ]) &&
+      hasRequiredFields([
+        'id',
+        'gameId',
+        'gameTitle',
+        'fenBefore',
+        'playedMoveSan',
+        'playedMoveUci',
+        'bestMoveSan',
+        'bestMoveUci',
+        'classification',
+        'color',
+        'ply',
+        'coachComment',
+        'evalDropLabel',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'solvedCount',
+        'createdAt'
+      ]) &&
+      data.id is string && data.id == blunderId && data.id.size() >= 1 && data.id.size() <= 160 &&
+      data.gameId is string && data.gameId.size() >= 1 && data.gameId.size() <= 128 &&
+      data.gameTitle is string && data.gameTitle.size() <= 256 &&
+      data.fenBefore is string && data.fenBefore.size() >= 1 && data.fenBefore.size() <= 128 &&
+      data.playedMoveSan is string && data.playedMoveSan.size() >= 1 && data.playedMoveSan.size() <= 16 &&
+      data.playedMoveUci is string && data.playedMoveUci.size() >= 4 && data.playedMoveUci.size() <= 8 &&
+      data.bestMoveSan is string && data.bestMoveSan.size() >= 1 && data.bestMoveSan.size() <= 16 &&
+      data.bestMoveUci is string && data.bestMoveUci.size() >= 4 && data.bestMoveUci.size() <= 8 &&
+      data.classification is string && data.classification in ['inaccuracy', 'mistake', 'miss', 'blunder'] &&
+      data.color is string && data.color in ['w', 'b'] &&
+      data.ply is number && data.ply >= 1 && data.ply <= 1000 &&
+      data.coachComment is string && data.coachComment.size() <= 1000 &&
+      data.evalDropLabel is string && data.evalDropLabel.size() <= 64 &&
+      data.repetitions is number && data.repetitions >= 0 && data.repetitions <= 10000 &&
+      data.intervalDays is number && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+      data.easeFactor is number && data.easeFactor >= 1.0 && data.easeFactor <= 10.0 &&
+      data.nextReviewAt is number && data.nextReviewAt >= 0 && data.nextReviewAt <= 9999999999999 &&
+      isValidOptionalEpochMs(data, 'lastReviewedAt') &&
+      data.solvedCount is number && data.solvedCount >= 0 && data.solvedCount <= 100000 &&
+      data.createdAt is number && data.createdAt >= 0 && data.createdAt <= 9999999999999;
+    }
+
+    function isValidBrilliantItem(data, brilliantId) {
+      return hasOnlyAllowedFields([
+        'id',
+        'gameId',
+        'gameTitle',
+        'fenBefore',
+        'bestMoveSan',
+        'bestMoveUci',
+        'classification',
+        'color',
+        'ply',
+        'coachHeadline',
+        'coachComment',
+        'evalLabel',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'lastReviewedAt',
+        'solvedCount',
+        'createdAt'
+      ]) &&
+      hasRequiredFields([
+        'id',
+        'gameId',
+        'gameTitle',
+        'fenBefore',
+        'bestMoveSan',
+        'bestMoveUci',
+        'classification',
+        'color',
+        'ply',
+        'coachHeadline',
+        'coachComment',
+        'evalLabel',
+        'repetitions',
+        'intervalDays',
+        'easeFactor',
+        'nextReviewAt',
+        'solvedCount',
+        'createdAt'
+      ]) &&
+      data.id is string && data.id == brilliantId && data.id.size() >= 1 && data.id.size() <= 160 &&
+      data.gameId is string && data.gameId.size() >= 1 && data.gameId.size() <= 128 &&
+      data.gameTitle is string && data.gameTitle.size() <= 256 &&
+      data.fenBefore is string && data.fenBefore.size() >= 1 && data.fenBefore.size() <= 128 &&
+      data.bestMoveSan is string && data.bestMoveSan.size() >= 1 && data.bestMoveSan.size() <= 16 &&
+      data.bestMoveUci is string && data.bestMoveUci.size() >= 4 && data.bestMoveUci.size() <= 8 &&
+      data.classification is string && data.classification in ['brilliant', 'great'] &&
+      data.color is string && data.color in ['w', 'b'] &&
+      data.ply is number && data.ply >= 1 && data.ply <= 1000 &&
+      data.coachHeadline is string && data.coachHeadline.size() <= 256 &&
+      data.coachComment is string && data.coachComment.size() <= 1000 &&
+      data.evalLabel is string && data.evalLabel.size() <= 64 &&
+      data.repetitions is number && data.repetitions >= 0 && data.repetitions <= 10000 &&
+      data.intervalDays is number && data.intervalDays >= 0 && data.intervalDays <= 36500 &&
+      data.easeFactor is number && data.easeFactor >= 1.0 && data.easeFactor <= 10.0 &&
+      data.nextReviewAt is number && data.nextReviewAt >= 0 && data.nextReviewAt <= 9999999999999 &&
+      isValidOptionalEpochMs(data, 'lastReviewedAt') &&
+      data.solvedCount is number && data.solvedCount >= 0 && data.solvedCount <= 100000 &&
+      data.createdAt is number && data.createdAt >= 0 && data.createdAt <= 9999999999999;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) &&
+                       uidUnchanged() &&
+                       isValidUserProfile(request.resource.data, uid);
+      allow update: if isOwner(uid) &&
+                       isDocOwner() &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['uid']) &&
+                       isValidUserProfile(request.resource.data, uid);
+      allow delete: if isOwner(uid) && isDocOwner();
+
+      match /games/{gameId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+                         isValidGameAnalysis(request.resource.data, gameId);
+        allow update: if isOwner(uid) &&
+                         request.resource.data.game.id == resource.data.game.id &&
+                         isValidGameAnalysis(request.resource.data, gameId);
+        allow delete: if isOwner(uid);
+      }
+
+      match /blunders/{blunderId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+                         isValidBlunderItem(request.resource.data, blunderId);
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['id', 'gameId']) &&
+                         isValidBlunderItem(request.resource.data, blunderId);
+        allow delete: if isOwner(uid);
+      }
+
+      match /brilliants/{brilliantId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) &&
+                         isValidBrilliantItem(request.resource.data, brilliantId);
+        allow update: if isOwner(uid) &&
+                         areImmutableFieldsUnchanged(['id', 'gameId']) &&
+                         isValidBrilliantItem(request.resource.data, brilliantId);
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny everything else
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,330 @@
+import React, { useState } from 'react';
+import {
+  CheckCircle2,
+  Cloud,
+  Cpu,
+  Download,
+  Moon,
+  Palette,
+  Play,
+  ShieldAlert,
+  Sun,
+  Trash2,
+  Volume2,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { LinkedProfilesCard } from '../components/LinkedProfilesCard';
+import { BOARD_THEMES } from '../config/themes';
+import { useApp } from '../context/useApp';
+import { authService } from '../services/authService';
+import { downloadTextFile } from '../services/exportService';
+import { EngineCheckResult, stockfishService } from '../services/stockfishService';
+import { storageService } from '../services/storageService';
+import { BoardThemeId } from '../types/chess';
+
+export const SettingsView: React.FC = () => {
+  const {
+    preferences,
+    updatePreferences,
+    user,
+    firebaseReady,
+    lastSyncAt,
+    syncNow,
+    syncing,
+    setAuthModalOpen,
+    refreshAnalyses,
+    refreshBlunderBank,
+    refreshBrilliantBank,
+  } = useApp();
+
+  const [checkingEngine, setCheckingEngine] = useState(false);
+  const [engineResult, setEngineResult] = useState<EngineCheckResult | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const handleEngineCheck = async () => {
+    setCheckingEngine(true);
+    try {
+      const res = await stockfishService.runEngineCheck();
+      setEngineResult(res);
+    } finally {
+      setCheckingEngine(false);
+    }
+  };
+
+  const handleExportJson = async () => {
+    const json = await storageService.exportAllUserData();
+    downloadTextFile(`movegrades-export-${Date.now()}.json`, json, 'application/json');
+    setStatusMsg('Exported all MoveGrades data as JSON.');
+  };
+
+  const handleDeleteAll = async () => {
+    setDeleteBusy(true);
+    try {
+      await authService.deleteAccountAndCloudData();
+      await refreshAnalyses();
+      refreshBlunderBank();
+      refreshBrilliantBank();
+      setConfirmDelete(false);
+      setStatusMsg('Local & cloud data deleted cleanly.');
+    } catch (err) {
+      setStatusMsg(err instanceof Error ? err.message : 'Delete failed (re-login may be required).');
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-white">Settings &amp; Diagnostics</h1>
+        <p className="text-xs text-slate-400">
+          Offline Stockfish 19 verification, board themes, audio/haptics, cloud sync, and privacy
+        </p>
+      </div>
+
+      {/* Engine Status & Diagnostics */}
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-best/15 text-best">
+              <Cpu className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-white">Engine Status</h2>
+                <span className="rounded-full bg-best/15 px-2.5 py-0.5 font-mono text-[11px] font-bold text-best">
+                  {stockfishService.engineDisplayName}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Single-threaded WASM — runs 100% offline without COOP/COEP headers.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            disabled={checkingEngine}
+            onClick={() => void handleEngineCheck()}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-xs font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-60"
+          >
+            <Play className="h-3.5 w-3.5" />
+            {checkingEngine ? 'Running Depth 12 Check...' : 'Run Engine Check'}
+          </button>
+        </div>
+
+        {engineResult && (
+          <div
+            className={`mt-4 rounded-xl border p-4 font-mono text-xs ${
+              engineResult.ok
+                ? 'border-best/30 bg-best/10 text-slate-100'
+                : 'border-blunder/30 bg-blunder/10 text-blunder'
+            }`}
+          >
+            {engineResult.ok ? (
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 font-bold text-best">
+                  <CheckCircle2 className="h-4 w-4" />
+                  uci → uciok → isready → readyok → go depth {engineResult.depth} PASSED
+                </div>
+                <div>
+                  Best Move: <span className="text-gold">{engineResult.bestMove}</span> • Eval:{' '}
+                  <span>{engineResult.evalLabel}</span> • Time: {engineResult.elapsedMs} ms
+                </div>
+              </div>
+            ) : (
+              <div>Engine Check Error: {engineResult.error}</div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Appearance & Board Theme */}
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <Palette className="h-5 w-5 text-gold" />
+            <h2 className="text-base font-bold text-white">Appearance &amp; Board Themes</h2>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => updatePreferences({ darkMode: !preferences.darkMode })}
+            className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-3.5 py-2 text-xs font-bold text-slate-100"
+          >
+            {preferences.darkMode ? <Sun className="h-4 w-4 text-gold" /> : <Moon className="h-4 w-4 text-gold" />}
+            {preferences.darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          </button>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-3 md:grid-cols-5">
+          {(Object.keys(BOARD_THEMES) as BoardThemeId[]).map((id) => {
+            const t = BOARD_THEMES[id];
+            const active = preferences.boardTheme === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => updatePreferences({ boardTheme: id })}
+                className={`rounded-xl border p-2.5 text-left transition-all ${
+                  active ? 'border-gold bg-gold/10' : 'border-borderSubtle bg-elevated hover:border-slate-500'
+                }`}
+              >
+                <div className="mb-2 grid h-10 w-full grid-cols-4 overflow-hidden rounded-lg">
+                  <div style={{ backgroundColor: t.light }} />
+                  <div style={{ backgroundColor: t.dark }} />
+                  <div style={{ backgroundColor: t.light }} />
+                  <div style={{ backgroundColor: t.dark }} />
+                </div>
+                <div className="text-xs font-bold text-slate-100">{t.name}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Audio, Overlays & Ad-Free Pro */}
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-3">
+        <div className="flex items-center gap-2.5 mb-2">
+          <Volume2 className="h-5 w-5 text-gold" />
+          <h2 className="text-base font-bold text-white">Studio Controls &amp; Experience</h2>
+        </div>
+
+        {(
+          [
+            ['soundEnabled', 'Offline Chess Audio Effects', 'Move, capture, check, brilliant & blunder sounds'],
+            ['hapticsEnabled', 'Haptic Feedback', 'Subtle vibration cues on moves and mistakes'],
+            ['showArrows', 'Best-Move & Threat Arrows', 'Show green engine arrow and red blunder arrows'],
+            ['showMoveBadges', 'Move Grade Badges on Board', 'Display !!, !, ★, ?!, ?, ?? on destination squares'],
+            ['adFreePro', 'Ad-Free / Pro Experience', 'Disable all banner, interstitial, and rewarded ad prompts'],
+          ] as const
+        ).map(([key, title, desc]) => (
+          <label
+            key={key}
+            className="flex cursor-pointer items-center justify-between rounded-xl border border-borderSubtle bg-elevated p-3.5"
+          >
+            <div>
+              <div className="text-sm font-bold text-slate-100">{title}</div>
+              <div className="text-xs text-slate-400">{desc}</div>
+            </div>
+            <input
+              type="checkbox"
+              checked={Boolean(preferences[key])}
+              onChange={(e) => updatePreferences({ [key]: e.target.checked })}
+              className="h-5 w-5 accent-[#F5C518]"
+            />
+          </label>
+        ))}
+      </section>
+
+      {/* Linked Profiles */}
+      <LinkedProfilesCard compact />
+
+      {/* Account & Cloud Sync */}
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <Cloud className="h-5 w-5 text-gold" />
+            <div>
+              <h2 className="text-base font-bold text-white">Account &amp; Cloud Sync</h2>
+              <p className="text-xs text-slate-400">
+                {!firebaseReady
+                  ? 'Guest / Offline Mode — sign in with Gmail or Email once Cloud Sync is connected'
+                  : user
+                    ? `Signed in as ${user.email || user.displayName} • Last sync: ${
+                        lastSyncAt ? new Date(lastSyncAt).toLocaleString() : 'Never'
+                      }`
+                    : 'Signed out — using local storage'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex gap-2">
+            {user && (
+              <button
+                type="button"
+                disabled={syncing}
+                onClick={() => void syncNow()}
+                className="rounded-xl border border-borderSubtle bg-elevated px-3.5 py-2 text-xs font-bold text-slate-100"
+              >
+                {syncing ? 'Syncing...' : 'Sync Now'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              className="rounded-xl bg-gold px-4 py-2 text-xs font-bold text-slate-950"
+            >
+              {user ? 'Manage Account' : 'Open Account'}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Data Controls & Legal */}
+      <section className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-4">
+        <div className="flex items-center gap-2.5">
+          <ShieldAlert className="h-5 w-5 text-gold" />
+          <h2 className="text-base font-bold text-white">Your Data &amp; Legal</h2>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void handleExportJson()}
+            className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-4 py-2 text-xs font-bold text-slate-100 hover:border-gold/40"
+          >
+            <Download className="h-4 w-4 text-gold" />
+            Export My Data (JSON)
+          </button>
+
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-blunder/40 bg-blunder/10 px-4 py-2 text-xs font-bold text-blunder"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete Account &amp; Cloud Data
+            </button>
+          ) : (
+            <div className="flex items-center gap-2 rounded-xl border border-blunder bg-blunder/15 px-3 py-2">
+              <span className="text-xs font-semibold text-blunder">Confirm permanent wipe?</span>
+              <button
+                type="button"
+                disabled={deleteBusy}
+                onClick={() => void handleDeleteAll()}
+                className="rounded-lg bg-blunder px-3 py-1 text-xs font-bold text-white"
+              >
+                {deleteBusy ? 'Deleting...' : 'Yes, Delete'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="rounded-lg bg-elevated px-2.5 py-1 text-xs text-slate-200"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+
+        {statusMsg && <p className="text-xs text-best">{statusMsg}</p>}
+
+        <div className="flex flex-wrap gap-4 border-t border-borderSubtle pt-3 text-xs text-slate-400">
+          <Link to="/privacy" className="hover:text-gold">
+            Privacy Policy
+          </Link>
+          <Link to="/terms" className="hover:text-gold">
+            Terms of Service
+          </Link>
+          <Link to="/download" className="hover:text-gold">
+            Android APK Download
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+};

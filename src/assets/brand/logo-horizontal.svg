@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 478 160" fill="none">
+  <defs>
+    <linearGradient id="mgh-bg" x1="0" y1="0" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191F2B" />
+      <stop offset="100%" stop-color="#0D0F14" />
+    </linearGradient>
+    <linearGradient id="mgh-gold" x1="28" y1="20" x2="112" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE169" />
+      <stop offset="100%" stop-color="#E5AE0D" />
+    </linearGradient>
+  </defs>
+  <rect x="10" y="10" width="140" height="140" rx="34" fill="url(#mgh-bg)" stroke="#2A3244" stroke-width="3" />
+  <path d="M46 116H114C118 116 120 119 120 122V127C120 130 118 132 114 132H46C42 132 40 130 40 127V122C40 119 42 116 46 116Z" fill="url(#mgh-gold)" />
+  <path d="M51 110C53 93 61 80 73 71C68 70 61 73 54 77C51 79 47 78 45 75L40 65C39 62 40 59 42 57L63 41L61 29C60 26 63 24 66 25L77 31C84 28 91 28 98 30C110 34 117 46 115 63C113 78 106 93 102 110H51Z" fill="url(#mgh-gold)" />
+  <circle cx="65" cy="50" r="3.5" fill="#0D0F14" />
+  <circle cx="116" cy="40" r="21" fill="#0D0F14" />
+  <circle cx="116" cy="40" r="17" fill="#2ED573" />
+  <path d="M108 40L113.5 45.5L124.5 34.5" stroke="#08140D" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="176" y="79" fill="#F8FAFC" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="50" font-weight="800" letter-spacing="-1">Move<tspan fill="#F5C518">Grades</tspan></text>
+  <text x="178" y="116" fill="#94A3B8" font-family="Plus Jakarta Sans, Inter, system-ui, sans-serif" font-size="21" font-weight="600" letter-spacing="0.4">Every Move Graded. Instantly.</text>
+</svg>

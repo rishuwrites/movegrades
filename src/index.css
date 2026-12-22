@@ -1,0 +1,89 @@
+@import '@fontsource/plus-jakarta-sans/400.css';
+@import '@fontsource/plus-jakarta-sans/500.css';
+@import '@fontsource/plus-jakarta-sans/600.css';
+@import '@fontsource/plus-jakarta-sans/700.css';
+@import '@fontsource/plus-jakarta-sans/800.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #0D0F14;
+  --bg-surface: #161A22;
+  --bg-elevated: #1E2430;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --text-primary: #F8FAFC;
+  --text-muted: #94A3B8;
+}
+
+html.light {
+  --bg-canvas: #F3F5F9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #E9EEF5;
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --text-primary: #0F172A;
+  --text-muted: #475569;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.light .text-slate-100,
+html.light .text-white {
+  color: #0F172A;
+}
+
+html.light .text-slate-200 {
+  color: #1E293B;
+}
+
+html.light .text-slate-300 {
+  color: #334155;
+}
+
+html.light .text-slate-400 {
+  color: #64748B;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 197, 24, 0.45);
+}
+
+/* Print / PDF formatting */
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

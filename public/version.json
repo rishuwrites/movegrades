@@ -1,0 +1,8 @@
+{
+  "version": "1.0.0",
+  "versionCode": 1,
+  "apkUrl": "https://github.com/movegrades/movegrades/releases/latest/download/movegrades-v1.0.0.apk",
+  "apkSize": "9.69 MB (10,164,815 bytes)",
+  "sha256": "b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea",
+  "notes": "Initial public release — Offline Stockfish 19 Engine, 10 Move Classifications, Blunder Bank & 9:16 Share Cards"
+}
