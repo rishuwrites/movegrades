@@ -12,6 +12,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
 interface VersionManifest {
   version: string;
@@ -49,6 +50,8 @@ const CHANGELOG = [
 ];
 
 export const DownloadView: React.FC = () => {
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
   const [manifest, setManifest] = useState<VersionManifest>({
     version: '1.0.0',
     versionCode: 1,
@@ -108,15 +111,12 @@ export const DownloadView: React.FC = () => {
           <div className="space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
               <Smartphone className="h-3.5 w-3.5" />
-              Direct Android APK • No Play Store Required
+              {t.downloadBadge}
             </span>
             <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
               MoveGrades for Android <span className="font-mono text-gold">v{manifest.version}</span>
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-slate-300">
-              Full offline Stockfish 19 (lite-single WASM) bundled inside the app. Analyze games on
-              flights, trains, or tournaments with zero internet and zero subscriptions.
-            </p>
+            <p className="max-w-xl text-sm leading-relaxed text-slate-300">{t.downloadSubtitle}</p>
 
             <div className="flex flex-wrap gap-3 pt-1">
               <a

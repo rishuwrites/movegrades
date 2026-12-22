@@ -30,6 +30,7 @@ import {
 } from '../utils/updateValidator';
 import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/useApp';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
@@ -63,6 +64,8 @@ const FALLBACK_APP_VERSION = '1.0.0';
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, firebaseReady, setAuthModalOpen, blunderBank, brilliantBank, nowTs } = useApp();
+  const { lang, toggleLang } = useLang();
+  const t = UI_STRINGS[lang];
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [updateBanner, setUpdateBanner] = useState<ValidatedUpdateInfo | null>(null);
   const [appVersion, setAppVersion] = useState<string>(FALLBACK_APP_VERSION);
@@ -127,9 +130,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             <div className="text-base font-extrabold tracking-tight text-white">
               Move<span className="text-gold">Grades</span>
             </div>
-            <div className="text-[10px] font-medium text-slate-400">
-              Every Move Graded. Instantly.
-            </div>
+            <div className="text-[10px] font-medium text-slate-400">{t.tagline}</div>
           </div>
         </div>
 
@@ -149,7 +150,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             >
               <span className="flex items-center gap-3">
                 <Icon className="h-4 w-4" />
-                {label}
+                {t.nav[to] ?? label}
               </span>
               {to === '/mistakes' && dueCount > 0 && (
                 <span className="rounded-full bg-blunder px-2 py-0.5 font-mono text-[10px] font-bold text-white">
@@ -166,6 +167,15 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </nav>
 
         <div className="space-y-3 border-t border-borderSubtle p-4">
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label="Switch language between English and Hindi"
+            className="flex w-full items-center justify-center rounded-xl border border-borderSubtle bg-elevated px-3 py-1.5 text-[11px] font-bold text-slate-200 hover:border-gold/40"
+          >
+            {lang === 'en' ? 'EN • हिन्दी में देखें' : 'हिन्दी • Switch to English'}
+          </button>
+
           <button
             type="button"
             onClick={() => setAuthModalOpen(true)}
@@ -211,6 +221,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </Link>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label="Switch language between English and Hindi"
+              className="rounded-lg border border-borderSubtle bg-elevated px-2 py-1 text-[11px] font-bold text-slate-200 hover:border-gold/40"
+            >
+              {lang === 'en' ? 'हिं' : 'EN'}
+            </button>
             <Link
               to="/download"
               className="hidden items-center gap-1 rounded-lg bg-gold/15 px-2.5 py-1.5 text-xs font-bold text-gold sm:inline-flex"
@@ -293,7 +311,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                     }
                   >
                     <Icon className="h-4 w-4" />
-                    {label}
+                    {t.nav[to] ?? label}
                   </NavLink>
                 ))}
               </div>

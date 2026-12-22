@@ -1,6 +1,7 @@
 import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
 const FAQ_ITEMS = [
   {
@@ -33,18 +34,18 @@ const FAQ_ITEMS = [
   },
 ];
 
-export const FaqView: React.FC = () => (
+export const FaqView: React.FC = () => {
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
+  return (
   <div className="mx-auto max-w-3xl space-y-6">
     <section className="rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
       <div className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
         <HelpCircle className="h-3.5 w-3.5" />
-        Frequently Asked Questions
+        {t.faqBadge}
       </div>
-      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">FAQ</h1>
-      <p className="mt-1 text-xs text-slate-400">
-        Quick answers about offline analysis, accuracy maths, privacy, Android APK safety, and
-        backups.
-      </p>
+      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">{t.faqTitle}</h1>
+      <p className="mt-1 text-xs text-slate-400">{t.faqSubtitle}</p>
     </section>
 
     <div className="space-y-3">
@@ -73,4 +74,5 @@ export const FaqView: React.FC = () => (
       .
     </div>
   </div>
-);
+  );
+};

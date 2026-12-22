@@ -2,21 +2,20 @@ import React from 'react';
 import { AlertTriangle, Cpu, Info, Layers, Sigma } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from '../config/themes';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
-export const HowItWorksView: React.FC = () => (
+export const HowItWorksView: React.FC = () => {
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
+  return (
   <div className="mx-auto max-w-4xl space-y-6">
     <section className="rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
       <div className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
         <Info className="h-3.5 w-3.5" />
-        Transparent Methodology
+        {t.howBadge}
       </div>
-      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">
-        How MoveGrades Analyzes &amp; Grades Moves
-      </h1>
-      <p className="mt-2 text-sm leading-relaxed text-slate-300">
-        No black boxes or borrowed proprietary names. Here is the exact engine, maths, and set of
-        limits behind every number shown in MoveGrades.
-      </p>
+      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">{t.howTitle}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-slate-300">{t.howSubtitle}</p>
     </section>
 
     <section className="space-y-3 rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
@@ -122,4 +121,5 @@ export const HowItWorksView: React.FC = () => (
       </div>
     </section>
   </div>
-);
+  );
+};

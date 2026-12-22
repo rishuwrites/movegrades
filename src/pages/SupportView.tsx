@@ -2,18 +2,20 @@ import React from 'react';
 import { Bug, Code2, LifeBuoy, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { SITE_CONFIG } from '../config/site';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
-export const SupportView: React.FC = () => (
+export const SupportView: React.FC = () => {
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
+  return (
   <div className="mx-auto max-w-4xl space-y-6">
     <section className="rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
       <div className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
         <LifeBuoy className="h-3.5 w-3.5" />
-        Help &amp; Troubleshooting
+        {t.supportBadge}
       </div>
-      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">Support</h1>
-      <p className="mt-2 text-sm text-slate-300">
-        Report bugs, request features, verify APK checksums, or troubleshoot offline Stockfish 19.
-      </p>
+      <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">{t.supportTitle}</h1>
+      <p className="mt-2 text-sm text-slate-300">{t.supportSubtitle}</p>
     </section>
 
     <div className="grid gap-4 md:grid-cols-2">
@@ -92,4 +94,5 @@ export const SupportView: React.FC = () => (
       </div>
     </div>
   </div>
-);
+  );
+};

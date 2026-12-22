@@ -12,6 +12,7 @@ import {
   Swords,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
 const FEATURES = [
   {
@@ -64,21 +65,20 @@ const FEATURES = [
   },
 ];
 
-export const FeaturesView: React.FC = () => (
+export const FeaturesView: React.FC = () => {
+  const { lang } = useLang();
+  const t = UI_STRINGS[lang];
+  return (
   <div className="mx-auto max-w-5xl space-y-6">
     <section className="rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
       <div className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
         <ShieldCheck className="h-3.5 w-3.5" />
-        100% Free &amp; Local-First • GPL-3.0
+        {t.featuresBadge}
       </div>
       <h1 className="mt-3 text-2xl font-extrabold text-white sm:text-4xl">
-        Everything You Need to Review Chess Games <span className="text-gold">Offline</span>
+        {t.featuresTitleLead} <span className="text-gold">{t.featuresTitleGold}</span>
       </h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
-        MoveGrades combines a bundled Stockfish 19 engine, transparent move grading, spaced
-        repetition training, and clean exports — on Web and Android without forced logins or
-        subscriptions.
-      </p>
+      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">{t.featuresSubtitle}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link
           to="/"
@@ -112,4 +112,5 @@ export const FeaturesView: React.FC = () => (
       ))}
     </div>
   </div>
-);
+  );
+};

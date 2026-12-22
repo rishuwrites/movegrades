@@ -5,6 +5,7 @@ import { ConsentBanner } from './components/ConsentBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { AppProvider } from './context/AppContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import { AnalyzeView } from './pages/AnalyzeView';
 import { BenchmarkView } from './pages/BenchmarkView';
 import { BrilliantsView } from './pages/BrilliantsView';
@@ -28,7 +29,8 @@ import { TermsView } from './pages/TermsView';
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <AppProvider>
+      <LanguageProvider>
+        <AppProvider>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
           <Layout>
             <Routes>
@@ -56,7 +58,8 @@ export const App: React.FC = () => {
           <AuthModal />
           <ConsentBanner />
         </BrowserRouter>
-      </AppProvider>
+        </AppProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 };
