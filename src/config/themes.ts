@@ -22,7 +22,7 @@ export const BOARD_THEMES: Record<BoardThemeId, BoardTheme> = {
   },
   'chesscom-green': {
     id: 'chesscom-green',
-    name: 'Chess.com Green/Cream',
+    name: 'Classic Green',
     light: '#EEEED2',
     dark: '#769656',
     highlightLast: 'rgba(246, 246, 105, 0.55)',

@@ -41,8 +41,9 @@ export function cpToWhiteWinProb(cp: number, mate: number | null): number {
 }
 
 /**
- * Chess.com CAPS2 Expected Points model (calibrated against public Chess.com games):
- * Maps Expected Points Loss (EPL in [0, 1]) to move precision [0, 100].
+ * MoveGrades Accuracy Expected Points model:
+ * Maps Expected Points Loss (EPL in [0, 1]) to a per-move precision score in [0, 100].
+ * This is MoveGrades' own heuristic formula and is not affiliated with any platform's proprietary metric.
  */
 function moveAccuracyFromEpl(epl: number): number {
   const lossPct = Math.max(0, epl * 100);
@@ -51,7 +52,7 @@ function moveAccuracyFromEpl(epl: number): number {
 }
 
 /**
- * Criticality weighting per Chess.com CAPS2:
+ * Criticality weighting for MoveGrades Accuracy:
  * Critical/balanced positions (EP near 0.50) carry up to 1.4x weight;
  * already-decided positions (> 0.90 or < 0.10) carry 0.35x weight.
  */
@@ -311,7 +312,7 @@ function estimateGameRating(accuracy: number, baseElo?: number): number {
   return Math.max(400, Math.min(2950, perf));
 }
 
-function computeCaps2Accuracy(entries: { acc: number; weight: number; isBook: boolean }[]): number {
+function computeMoveGradesAccuracy(entries: { acc: number; weight: number; isBook: boolean }[]): number {
   const nonBook = entries.filter((e) => !e.isBook);
   const pool = nonBook.length > 0 ? nonBook : entries;
   if (pool.length === 0) return 85;
@@ -319,7 +320,7 @@ function computeCaps2Accuracy(entries: { acc: number; weight: number; isBook: bo
   let wSum = 0;
   let weightedAcc = 0;
   let weightedP = 0;
-  const p = 0.35; // Sub-linear power mean penalizes blunders like Chess.com CAPS2
+  const p = 0.35; // Sub-linear power mean penalizes large blunders more strongly than a flat average
 
   for (const item of pool) {
     const safeAcc = Math.max(2, item.acc);
@@ -532,10 +533,10 @@ export interface BenchmarkGameResult {
 }
 
 /**
- * Fast CAPS2 benchmark pass (MultiPV=1, configurable depth) for evaluating
- * 100-200 Chess.com games against Chess.com's official `accuracies`.
+ * Fast MoveGrades Accuracy benchmark pass (MultiPV=1, configurable depth) for comparing
+ * 100-200 public games against publicly reported game `accuracies`.
  */
-export async function quickCaps2BenchmarkGame(
+export async function quickAccuracyBenchmarkGame(
   game: GameMetadata,
   depth = 8,
   signal?: AbortSignal,
@@ -593,8 +594,8 @@ export async function quickCaps2BenchmarkGame(
     prevLine = nextLine;
   }
 
-  const mgWhite = computeCaps2Accuracy(whiteEntries);
-  const mgBlack = computeCaps2Accuracy(blackEntries);
+  const mgWhite = computeMoveGradesAccuracy(whiteEntries);
+  const mgBlack = computeMoveGradesAccuracy(blackEntries);
   const ccWhite = game.officialAccuracies?.white ?? null;
   const ccBlack = game.officialAccuracies?.black ?? null;
 
@@ -655,8 +656,8 @@ function summarizeAnalysis(moves: AnalyzedMove[], game: GameMetadata): GameSumma
     }
   }
 
-  const whiteAccuracy = computeCaps2Accuracy(whiteEntries);
-  const blackAccuracy = computeCaps2Accuracy(blackEntries);
+  const whiteAccuracy = computeMoveGradesAccuracy(whiteEntries);
+  const blackAccuracy = computeMoveGradesAccuracy(blackEntries);
 
   return {
     whiteAccuracy,

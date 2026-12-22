@@ -33,7 +33,7 @@ const NAV_ITEMS = [
   { to: '/analyze', label: 'Game Review', icon: Activity },
   { to: '/mistakes', label: 'Blunder Bank', icon: Archive },
   { to: '/brilliants', label: 'Brilliant Bank', icon: Sparkles },
-  { to: '/benchmark', label: 'CAPS2 Benchmark', icon: BarChart3 },
+  { to: '/benchmark', label: 'Accuracy Benchmark', icon: BarChart3 },
   { to: '/openings', label: 'Openings & Stats', icon: BookOpen },
   { to: '/play', label: 'Play Stockfish', icon: Swords },
   { to: '/editor', label: 'Board Editor', icon: PencilRuler },

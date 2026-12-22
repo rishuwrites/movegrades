@@ -365,7 +365,8 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
           </div>
           <p className="mt-0.5 text-xs text-slate-400">
             {analysis.game.openingName || 'Chess Game'}{' '}
-            {analysis.game.eco ? `(${analysis.game.eco})` : ''} • Stockfish 19 CAPS2 (Depth{' '}
+            {analysis.game.eco ? `(${analysis.game.eco})` : ''} • Stockfish 19 MoveGrades Accuracy
+            (Depth{' '}
             {analysis.depth})
           </p>
         </div>
@@ -640,7 +641,7 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
 
           {studioTab === 'summary' && (
             <div className="space-y-4 rounded-2xl border border-borderSubtle bg-surface p-5">
-              {/* Chess.com-style Accuracy & Game Rating Cards */}
+              {/* Accuracy & Estimated Game Rating Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-2xl border border-borderSubtle bg-elevated p-4 text-center">
                   <div className="text-xs font-bold text-slate-300 truncate">
@@ -651,11 +652,11 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                   </div>
                   <div className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-gold">
                     <Award className="h-3.5 w-3.5" />
-                    Game Rating: {analysis.summary.whiteEstimatedElo}
+                    Estimated Game Rating: {analysis.summary.whiteEstimatedElo}
                   </div>
                   {analysis.game.officialAccuracies?.white !== undefined && (
                     <div className="mt-1 font-mono text-[11px] text-best">
-                      Chess.com CAPS2: {analysis.game.officialAccuracies.white.toFixed(1)}
+                      Public Reference Accuracy: {analysis.game.officialAccuracies.white.toFixed(1)}
                     </div>
                   )}
                 </div>
@@ -669,11 +670,11 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                   </div>
                   <div className="mt-2 flex items-center justify-center gap-1 text-xs font-bold text-gold">
                     <Award className="h-3.5 w-3.5" />
-                    Game Rating: {analysis.summary.blackEstimatedElo}
+                    Estimated Game Rating: {analysis.summary.blackEstimatedElo}
                   </div>
                   {analysis.game.officialAccuracies?.black !== undefined && (
                     <div className="mt-1 font-mono text-[11px] text-best">
-                      Chess.com CAPS2: {analysis.game.officialAccuracies.black.toFixed(1)}
+                      Public Reference Accuracy: {analysis.game.officialAccuracies.black.toFixed(1)}
                     </div>
                   )}
                 </div>

@@ -142,7 +142,7 @@ export const HomeView: React.FC = () => {
         </div>
       </section>
 
-      {/* MagnusCarlsen Chess.com Showcase & 100-Game CAPS2 Benchmark */}
+      {/* Featured Player Showcase & 100-Game Accuracy Benchmark */}
       <section className="flex flex-col gap-4 rounded-2xl border border-gold/30 bg-surface p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-start gap-3">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15 text-gold">
@@ -150,11 +150,11 @@ export const HomeView: React.FC = () => {
           </div>
           <div>
             <h2 className="text-base font-bold text-white">
-              MagnusCarlsen • Live Chess.com CAPS2 Comparison
+              MagnusCarlsen • Live MoveGrades Accuracy Comparison
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Load MagnusCarlsen’s reviewed Chess.com games or benchmark 100–200 games against
-              Chess.com’s official accuracy scores.
+              Load public games or benchmark 100–200 games to compare MoveGrades Accuracy estimates
+              against publicly reported game accuracy scores.
             </p>
           </div>
         </div>
