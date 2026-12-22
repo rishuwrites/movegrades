@@ -135,9 +135,18 @@ export async function fetchChessComGames(filter: ChessComArchiveFilter): Promise
   const mm = String(filter.month).padStart(2, '0');
   const url = `https://api.chess.com/pub/player/${encodeURIComponent(user)}/games/${filter.year}/${mm}`;
 
-  const res = await fetch(url);
+  const res = await fetch(url).catch(() => {
+    throw new Error(
+      'Chess.com API was blocked by network/CORS/anti-bot protection. Copy the game PGN from Chess.com and use the PGN tab (100% offline).',
+    );
+  });
+  if (res.status === 403) {
+    throw new Error(
+      'Chess.com temporarily blocked this request (HTTP 403). Copy the game PGN from Chess.com and paste it in the PGN tab (100% offline).',
+    );
+  }
   if (!res.ok) {
-    throw new Error(`Chess.com API returned ${res.status}. Check username and month.`);
+    throw new Error(`Chess.com API returned ${res.status}. Check username and month, or paste the PGN offline.`);
   }
 
   const data = (await res.json()) as {
@@ -304,9 +313,15 @@ export async function fetchLichessGames(filter: LichessFilter): Promise<GameMeta
     {
       headers: { Accept: 'application/x-ndjson' },
     },
-  );
+  ).catch(() => {
+    throw new Error(
+      'Could not reach Lichess right now. Check your connection or paste the game PGN offline.',
+    );
+  });
   if (!res.ok) {
-    throw new Error(`Lichess API returned ${res.status}. Check username.`);
+    throw new Error(
+      `Lichess API returned ${res.status}. Check username (or Lichess may be rate-limiting) — you can also paste the PGN offline.`,
+    );
   }
 
   const text = await res.text();

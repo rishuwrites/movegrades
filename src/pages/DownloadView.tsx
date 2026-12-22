@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Cpu, Download, ShieldCheck, Smartphone } from 'lucide-react';
+import { Check, CheckCircle2, Copy, Cpu, Download, ShieldCheck, Smartphone } from 'lucide-react';
 
 interface VersionManifest {
   version: string;
@@ -19,6 +19,20 @@ export const DownloadView: React.FC = () => {
     sha256: 'b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea',
     notes: 'Initial public release — Offline Stockfish 19 Engine',
   });
+
+  const [copiedHash, setCopiedHash] = useState(false);
+
+  const handleCopyHash = async () => {
+    const hash =
+      manifest.sha256 || 'b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea';
+    try {
+      await navigator.clipboard.writeText(hash);
+      setCopiedHash(true);
+      setTimeout(() => setCopiedHash(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}version.json`)
@@ -75,7 +89,24 @@ export const DownloadView: React.FC = () => {
               </span>
             </div>
             <div>
-              <div className="text-slate-400">SHA-256 Checksum</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">SHA-256 Checksum</span>
+                <button
+                  type="button"
+                  onClick={() => void handleCopyHash()}
+                  className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:text-gold"
+                >
+                  {copiedHash ? (
+                    <>
+                      <Check className="h-3 w-3 text-best" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" /> Copy
+                    </>
+                  )}
+                </button>
+              </div>
               <div className="mt-1 break-all text-[10px] text-best" id="apk-sha256-value">
                 {manifest.sha256 ||
                   'b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea'}

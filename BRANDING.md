@@ -30,3 +30,5 @@
 - `public/logo-mark.svg` & `src/assets/brand/logo-mark.svg`
 - `public/logo-horizontal.svg` & `src/assets/brand/logo-horizontal.svg`
 - `public/favicon.svg`
+- `public/icons/og-image.png` (1200×630 social preview card for WhatsApp/X/Discord/LinkedIn)
+- `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/apple-touch-icon.png` (PWA & iOS icons)
