@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SITE_CONFIG } from '../config/site';
 
 export const PrivacyView: React.FC = () => (
   <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
     <div>
-      <span className="font-mono text-xs font-bold text-gold">movegrades.com/privacy</span>
+      <span className="font-mono text-xs font-bold text-gold">{SITE_CONFIG.siteDisplay}/privacy</span>
       <h1 className="mt-1 text-2xl font-extrabold text-white">Privacy Policy</h1>
       <p className="mt-1 text-xs text-slate-400">Effective Date: December 2026</p>
     </div>

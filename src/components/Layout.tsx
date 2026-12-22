@@ -18,6 +18,7 @@ import {
   Swords,
   X,
 } from 'lucide-react';
+import { SITE_CONFIG } from '../config/site';
 import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 
@@ -274,8 +275,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <footer className="no-print hidden border-t border-borderSubtle bg-surface/50 px-6 py-4 text-xs text-slate-400 lg:flex lg:items-center lg:justify-between">
           <span>
             MoveGrades • Offline Stockfish 19 Chess Analysis Studio •{' '}
-            <a href="https://movegrades.com" className="text-gold hover:underline">
-              movegrades.com
+            <a href={SITE_CONFIG.siteUrl} className="text-gold hover:underline">
+              {SITE_CONFIG.siteDisplay}
             </a>
           </span>
           <div className="flex items-center gap-4">

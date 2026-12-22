@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://movegrades.com/sitemap.xml
+Sitemap: https://rishuwrites.github.io/movegrades/sitemap.xml

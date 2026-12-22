@@ -2,7 +2,7 @@
 
 - **Product Name:** MoveGrades
 - **Tagline:** *Every Move Graded. Instantly.*
-- **Primary Domain:** `https://movegrades.com`
+- **Default Site URL (until custom domain purchase):** Configured via `VITE_SITE_URL` (default: `https://rishuwrites.github.io/movegrades`)
 - **Android Application ID:** `com.movegrades.app`
 
 ## Color Palette

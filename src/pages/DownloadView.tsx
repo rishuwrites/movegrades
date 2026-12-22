@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { SITE_CONFIG } from '../config/site';
 import { Check, CheckCircle2, Copy, Cpu, Download, ShieldCheck, Smartphone } from 'lucide-react';
 
 interface VersionManifest {
@@ -133,7 +134,7 @@ export const DownloadView: React.FC = () => {
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-best" />
-              Automatic non-blocking update check against movegrades.com/version.json
+              Automatic non-blocking update check against {SITE_CONFIG.updateUrl.replace(/^https?:\/\//i, '')}
             </li>
           </ul>
         </div>

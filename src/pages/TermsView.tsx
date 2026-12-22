@@ -1,9 +1,10 @@
 import React from 'react';
+import { SITE_CONFIG } from '../config/site';
 
 export const TermsView: React.FC = () => (
   <div className="mx-auto max-w-3xl space-y-5 rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
     <div>
-      <span className="font-mono text-xs font-bold text-gold">movegrades.com/terms</span>
+      <span className="font-mono text-xs font-bold text-gold">{SITE_CONFIG.siteDisplay}/terms</span>
       <h1 className="mt-1 text-2xl font-extrabold text-white">Terms of Service</h1>
       <p className="mt-1 text-xs text-slate-400">Last Updated: December 2026</p>
     </div>
@@ -12,7 +13,7 @@ export const TermsView: React.FC = () => (
       <section>
         <h2 className="text-sm font-bold text-white">1. Acceptance of Terms</h2>
         <p className="mt-1">
-          By accessing MoveGrades on the web (https://movegrades.com) or via the MoveGrades Android
+          By accessing MoveGrades on the web ({SITE_CONFIG.siteUrl}) or via the MoveGrades Android
           application (com.movegrades.app), you agree to these Terms of Service.
         </p>
       </section>

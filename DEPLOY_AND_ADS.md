@@ -1,6 +1,6 @@
 # MoveGrades — Zero-Cost Launch, Deployment, Firebase & Ads Guide
 
-This checklist takes **MoveGrades** (`https://movegrades.com` / `com.movegrades.app`) from local build to full public release with **$0 upfront** infrastructure cost.
+This checklist takes **MoveGrades** (configured via `VITE_SITE_URL`, default `https://rishuwrites.github.io/movegrades` / `com.movegrades.app`) from local build to full public release with **$0 upfront** infrastructure cost.
 
 ---
 
@@ -10,7 +10,7 @@ This checklist takes **MoveGrades** (`https://movegrades.com` / `com.movegrades.
 2. **Authentication → Sign-in method:**
    - Enable **Email/Password**.
    - Enable **Google** (set support email).
-   - Under **Settings → Authorized domains**, add `movegrades.com`, `www.movegrades.com`, and `localhost` (without protocol or port).
+   - Under **Settings → Authorized domains**, add your active host (e.g. `rishuwrites.github.io` today, and your custom domain + `www.` subdomain once purchased), plus `localhost` (without protocol or port).
 3. **Register Web App:**
    - Copy the Firebase config values into `.env` (see `.env.example`):
      - `VITE_FIREBASE_API_KEY`
@@ -40,7 +40,7 @@ MoveGrades requires **zero COOP/COEP headers** because it uses single-threaded S
 - **Cloudflare Pages** (recommended — unlimited bandwidth):
   - Build command: `npm run build`
   - Output directory: `dist`
-  - Connect custom domain `movegrades.com`
+  - Connect your custom domain later via `VITE_SITE_URL` and `VITE_CUSTOM_DOMAIN`
 - **Vercel / Netlify:**
   - Build command: `npm run build`
   - Output directory: `dist`
@@ -60,7 +60,7 @@ MoveGrades requires **zero COOP/COEP headers** because it uses single-threaded S
      "notes": "Initial public release"
    }
    ```
-3. Redeploy `dist/` so `https://movegrades.com/version.json` and `/download` serve the live APK link.
+3. Redeploy `dist/` (and push `public/version.json` to `main`) so the update check URL and `/download` serve the live APK link. See `RELEASE.md` for the exact routine.
 4. **CRITICAL KEYSTORE BACKUP:** Back up `android/movegrades-release.jks` and `android/keystore.properties` in a secure password manager/offline drive. Losing the keystore prevents installing future APK updates over existing installs.
 
 ---
@@ -70,7 +70,7 @@ MoveGrades requires **zero COOP/COEP headers** because it uses single-threaded S
 Currently, MoveGrades uses official Google test ad unit IDs (`useTestAds: true`).
 
 - **Web (Google AdSense):**
-  1. Apply for AdSense once `movegrades.com` is live.
+  1. Apply for AdSense once your custom domain is live and owned.
   2. Put your publisher ID and slot IDs in `.env`:
      - `VITE_ADSENSE_CLIENT=ca-pub-...`
      - `VITE_ADSENSE_SLOT_HOME=...`

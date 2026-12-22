@@ -1,3 +1,3 @@
-# MoveGrades app-ads.txt (https://movegrades.com/app-ads.txt)
+# MoveGrades app-ads.txt (placeholder — generated at build time from VITE_SITE_URL)
 # Replace pub-0000000000000000 with your Google AdMob publisher ID before going live.
 # google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
