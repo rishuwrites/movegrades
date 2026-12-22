@@ -17,6 +17,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Override via repository Variables when cutting over to a custom domain:
+      #   VITE_SITE_URL=https://movegrades.com
+      #   VITE_BASE_PATH=/
+      #   VITE_CUSTOM_DOMAIN=movegrades.com
+      VITE_SITE_URL: ${{ vars.VITE_SITE_URL || 'https://rishuwrites.github.io/movegrades' }}
+      VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || '/movegrades/' }}
+      VITE_CUSTOM_DOMAIN: ${{ vars.VITE_CUSTOM_DOMAIN || '' }}
+      VITE_UPDATE_URL: ${{ vars.VITE_UPDATE_URL || 'https://raw.githubusercontent.com/rishuwrites/movegrades/main/public/version.json' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,19 +33,26 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck, Lint & Build for GitHub Pages
+      - name: Typecheck, Lint, Test & Build for GitHub Pages
         run: |
           npx tsc --noEmit
           npm run lint
+          npm test
           npx tsc -b
-          npx vite build --base=/movegrades/
+          npx vite build --base="${VITE_BASE_PATH}"
           cp dist/index.html dist/404.html
+          if [ -n "${VITE_CUSTOM_DOMAIN}" ]; then
+            printf '%s\n' "${VITE_CUSTOM_DOMAIN}" > dist/CNAME
+            echo "Wrote dist/CNAME for ${VITE_CUSTOM_DOMAIN}"
+          else
+            rm -f dist/CNAME
+          fi
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
