@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "test": "node --experimental-strip-types --test src/utils/__tests__/*.test.mjs",
     "preview": "vite preview",
     "cap:sync": "npx cap sync android"
   },

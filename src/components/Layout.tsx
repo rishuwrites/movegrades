@@ -19,6 +19,11 @@ import {
   X,
 } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
+import {
+  ValidatedUpdateInfo,
+  buildAllowedApkHosts,
+  validateUpdateManifest,
+} from '../utils/updateValidator';
 import { Link, NavLink } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 
@@ -45,36 +50,34 @@ const MOBILE_TABS = [
   { to: '/settings', label: 'More', icon: Grid3X3 },
 ];
 
-interface UpdateInfo {
-  version: string;
-  versionCode: number;
-  apkUrl: string;
-  notes: string;
-}
-
 const CURRENT_ANDROID_VERSION_CODE = 1;
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, firebaseReady, setAuthModalOpen, blunderBank, brilliantBank, nowTs } = useApp();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [updateBanner, setUpdateBanner] = useState<UpdateInfo | null>(null);
+  const [updateBanner, setUpdateBanner] = useState<ValidatedUpdateInfo | null>(null);
 
   const dueCount = blunderBank.filter((b) => b.nextReviewAt <= nowTs).length;
   const brilliantCount = brilliantBank.length;
 
-  // Non-blocking Android in-app update check
+  // Non-blocking Android in-app update check with strict URL & host allow-list validation
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     let cancelled = false;
-    fetch('https://movegrades.com/version.json', { cache: 'no-store' })
+    const allowedHosts = buildAllowedApkHosts(
+      SITE_CONFIG.customDomain ? [SITE_CONFIG.customDomain] : [],
+    );
+    fetch(SITE_CONFIG.updateUrl, { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: UpdateInfo | null) => {
-        if (!cancelled && data && data.versionCode > CURRENT_ANDROID_VERSION_CODE && data.apkUrl) {
-          setUpdateBanner(data);
+      .then((data: unknown) => {
+        if (cancelled) return;
+        const validated = validateUpdateManifest(data, CURRENT_ANDROID_VERSION_CODE, allowedHosts);
+        if (validated) {
+          setUpdateBanner(validated);
         }
       })
       .catch(() => {
-        // Silently skip when offline
+        // Silently skip when offline or when manifest fails validation
       });
     return () => {
       cancelled = true;
@@ -207,16 +210,23 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
         {/* Update Available Banner (Android only when newer version published) */}
         {updateBanner && (
-          <div className="no-print flex items-center justify-between bg-gold/15 px-4 py-2 text-xs text-gold">
-            <span className="flex items-center gap-2 font-semibold">
-              <Sparkles className="h-4 w-4" />
-              Update Available: MoveGrades v{updateBanner.version} — {updateBanner.notes}
-            </span>
+          <div className="no-print flex flex-col gap-2 bg-gold/15 px-4 py-2.5 text-xs text-gold sm:flex-row sm:items-center sm:justify-between">
+            <div className="space-y-0.5">
+              <span className="flex items-center gap-2 font-semibold">
+                <Sparkles className="h-4 w-4 shrink-0" />
+                Update Available: MoveGrades v{updateBanner.version} — {updateBanner.notes}
+              </span>
+              {updateBanner.sha256 && (
+                <div className="break-all font-mono text-[10px] text-slate-300">
+                  SHA-256: {updateBanner.sha256}
+                </div>
+              )}
+            </div>
             <a
               href={updateBanner.apkUrl}
               target="_blank"
-              rel="noreferrer"
-              className="rounded-lg bg-gold px-3 py-1 font-bold text-slate-950"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-lg bg-gold px-3 py-1.5 text-center font-bold text-slate-950"
             >
               Download APK
             </a>
