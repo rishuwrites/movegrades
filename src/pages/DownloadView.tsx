@@ -21,7 +21,7 @@ export const DownloadView: React.FC = () => {
   });
 
   useEffect(() => {
-    fetch('/version.json')
+    fetch(`${import.meta.env.BASE_URL}version.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d: VersionManifest | null) => {
         if (d) setManifest(d);

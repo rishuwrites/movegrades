@@ -85,7 +85,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       {/* Desktop Left Sidebar */}
       <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-borderSubtle bg-surface lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-borderSubtle px-5">
-          <img src="/logo-mark.svg" alt="MoveGrades" className="h-9 w-9 rounded-lg" />
+          <img
+            src={`${import.meta.env.BASE_URL}logo-mark.svg`}
+            alt="MoveGrades"
+            className="h-9 w-9 rounded-lg"
+          />
           <div>
             <div className="text-base font-extrabold tracking-tight text-white">
               Move<span className="text-gold">Grades</span>
@@ -163,7 +167,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         {/* Top Header */}
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-borderSubtle bg-surface/95 px-4 backdrop-blur-md lg:hidden">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo-mark.svg" alt="MoveGrades" className="h-8 w-8 rounded-lg" />
+            <img
+              src={`${import.meta.env.BASE_URL}logo-mark.svg`}
+              alt="MoveGrades"
+              className="h-8 w-8 rounded-lg"
+            />
             <span className="text-base font-extrabold tracking-tight text-white">
               Move<span className="text-gold">Grades</span>
             </span>

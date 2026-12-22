@@ -58,7 +58,9 @@ class StockfishService {
 
     this.initPromise = new Promise<void>((resolve, reject) => {
       try {
-        const worker = new Worker('/stockfish/stockfish-19-lite-single.js');
+        const worker = new Worker(
+          `${import.meta.env.BASE_URL}stockfish/stockfish-19-lite-single.js`,
+        );
         this.worker = worker;
 
         let uciOk = false;
