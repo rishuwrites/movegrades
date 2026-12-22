@@ -52,7 +52,27 @@ html.light .text-slate-300 {
 }
 
 html.light .text-slate-400 {
-  color: #64748B;
+  color: #475569;
+}
+
+html.light .text-gold {
+  color: #9A6700;
+}
+
+html.light .text-best {
+  color: #0F7A3A;
+}
+
+html.light .text-brilliant {
+  color: #0E7490;
+}
+
+html.light .text-mistake {
+  color: #B45309;
+}
+
+html.light .text-blunder {
+  color: #BE123C;
 }
 
 /* Custom sleek scrollbars */

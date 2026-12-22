@@ -11,7 +11,10 @@ import { BrilliantsView } from './pages/BrilliantsView';
 import { DominationView } from './pages/DominationView';
 import { DownloadView } from './pages/DownloadView';
 import { EditorView } from './pages/EditorView';
+import { FaqView } from './pages/FaqView';
+import { FeaturesView } from './pages/FeaturesView';
 import { HomeView } from './pages/HomeView';
+import { HowItWorksView } from './pages/HowItWorksView';
 import { ImportView } from './pages/ImportView';
 import { MistakesView } from './pages/MistakesView';
 import { NotFoundView } from './pages/NotFoundView';
@@ -19,6 +22,7 @@ import { OpeningsView } from './pages/OpeningsView';
 import { PlayView } from './pages/PlayView';
 import { PrivacyView } from './pages/PrivacyView';
 import { SettingsView } from './pages/SettingsView';
+import { SupportView } from './pages/SupportView';
 import { TermsView } from './pages/TermsView';
 
 export const App: React.FC = () => {
@@ -29,6 +33,8 @@ export const App: React.FC = () => {
           <Layout>
             <Routes>
               <Route path="/" element={<HomeView />} />
+              <Route path="/features" element={<FeaturesView />} />
+              <Route path="/how-it-works" element={<HowItWorksView />} />
               <Route path="/import" element={<ImportView />} />
               <Route path="/analyze" element={<AnalyzeView />} />
               <Route path="/mistakes" element={<MistakesView />} />
@@ -40,6 +46,8 @@ export const App: React.FC = () => {
               <Route path="/domination" element={<DominationView />} />
               <Route path="/settings" element={<SettingsView />} />
               <Route path="/download" element={<DownloadView />} />
+              <Route path="/faq" element={<FaqView />} />
+              <Route path="/support" element={<SupportView />} />
               <Route path="/privacy" element={<PrivacyView />} />
               <Route path="/terms" element={<TermsView />} />
               <Route path="*" element={<NotFoundView />} />

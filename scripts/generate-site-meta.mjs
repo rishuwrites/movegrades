@@ -5,6 +5,8 @@ export const DEFAULT_SITE_URL = 'https://rishuwrites.github.io/movegrades';
 
 export const SITEMAP_ROUTES = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
+  { path: '/features', changefreq: 'weekly', priority: '0.9' },
+  { path: '/how-it-works', changefreq: 'monthly', priority: '0.8' },
   { path: '/import', changefreq: 'weekly', priority: '0.9' },
   { path: '/analyze', changefreq: 'weekly', priority: '0.9' },
   { path: '/mistakes', changefreq: 'weekly', priority: '0.8' },
@@ -14,6 +16,8 @@ export const SITEMAP_ROUTES = [
   { path: '/play', changefreq: 'weekly', priority: '0.8' },
   { path: '/domination', changefreq: 'monthly', priority: '0.7' },
   { path: '/download', changefreq: 'weekly', priority: '0.9' },
+  { path: '/faq', changefreq: 'monthly', priority: '0.7' },
+  { path: '/support', changefreq: 'monthly', priority: '0.6' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.4' },
   { path: '/terms', changefreq: 'yearly', priority: '0.4' },
 ];

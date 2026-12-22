@@ -9,7 +9,11 @@ import {
   Cloud,
   Download,
   Gamepad2,
+  HelpCircle,
   Home,
+  Info,
+  Layers,
+  LifeBuoy,
   Menu,
   PencilRuler,
   Settings,
@@ -38,7 +42,11 @@ const NAV_ITEMS = [
   { to: '/play', label: 'Play Stockfish', icon: Swords },
   { to: '/editor', label: 'Board Editor', icon: PencilRuler },
   { to: '/domination', label: 'Domination Arcade', icon: Gamepad2 },
+  { to: '/features', label: 'Features', icon: Layers },
+  { to: '/how-it-works', label: 'How It Works', icon: Info },
   { to: '/download', label: 'Get Android App', icon: Smartphone },
+  { to: '/faq', label: 'FAQ', icon: HelpCircle },
+  { to: '/support', label: 'Support', icon: LifeBuoy },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -310,7 +318,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               {SITE_CONFIG.siteDisplay}
             </a>
           </span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
             <a
               href={SITE_CONFIG.repoUrl}
               target="_blank"
@@ -319,6 +327,18 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             >
               Source Code (GPL-3.0)
             </a>
+            <Link to="/features" className="hover:text-gold">
+              Features
+            </Link>
+            <Link to="/how-it-works" className="hover:text-gold">
+              How It Works
+            </Link>
+            <Link to="/faq" className="hover:text-gold">
+              FAQ
+            </Link>
+            <Link to="/support" className="hover:text-gold">
+              Support
+            </Link>
             <Link to="/download" className="hover:text-gold">
               Get Android App
             </Link>

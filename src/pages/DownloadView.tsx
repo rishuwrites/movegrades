@@ -1,6 +1,17 @@
 import React, { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  Cpu,
+  Download,
+  History,
+  ListChecks,
+  ShieldCheck,
+  Smartphone,
+} from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
-import { Check, CheckCircle2, Copy, Cpu, Download, ShieldCheck, Smartphone } from 'lucide-react';
 
 interface VersionManifest {
   version: string;
@@ -10,6 +21,32 @@ interface VersionManifest {
   sha256?: string;
   notes: string;
 }
+
+const CHANGELOG = [
+  {
+    version: '1.0.0',
+    date: 'December 2026',
+    status: 'Current public release',
+    items: [
+      'Bundled offline Stockfish 19 lite-single WASM (~1.8 MB)',
+      '10 move classifications, MoveGrades Accuracy & coach commentary',
+      'Blunder Bank (SM-2) & Brilliant Bank with interactive retry',
+      '9:16 PNG Share Cards, annotated PGN & Markdown exports',
+      'Custom Android icons, dark splash screen, and local-first storage',
+    ],
+  },
+  {
+    version: '1.0.1 (Planned)',
+    date: 'Pending signing-key confirmation',
+    status: 'Not built yet',
+    items: [
+      'Hardened Android update checker (GitHub repo prefix allow-list + SHA-256 banner)',
+      'Dynamic version reading via @capacitor/app',
+      'Validated JSON Backup Import / Restore with Merge & Replace',
+      'Accessibility & mobile navigation polish + Hindi UI for main pages',
+    ],
+  },
+];
 
 export const DownloadView: React.FC = () => {
   const [manifest, setManifest] = useState<VersionManifest>({
@@ -22,6 +59,7 @@ export const DownloadView: React.FC = () => {
   });
 
   const [copiedHash, setCopiedHash] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
   const handleCopyHash = async () => {
     const hash =
@@ -44,16 +82,35 @@ export const DownloadView: React.FC = () => {
       .catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!manifest.apkUrl) return;
+    let cancelled = false;
+    QRCode.toDataURL(manifest.apkUrl, {
+      width: 180,
+      margin: 2,
+      color: { dark: '#0D0F14', light: '#FFFFFF' },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl('');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [manifest.apkUrl]);
+
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <section className="rounded-3xl border border-borderSubtle bg-surface p-6 sm:p-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="space-y-3">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">
               <Smartphone className="h-3.5 w-3.5" />
               Direct Android APK • No Play Store Required
             </span>
-            <h1 className="text-3xl font-extrabold text-white">
+            <h1 className="text-2xl font-extrabold text-white sm:text-3xl">
               MoveGrades for Android <span className="font-mono text-gold">v{manifest.version}</span>
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-slate-300">
@@ -65,7 +122,7 @@ export const DownloadView: React.FC = () => {
               <a
                 href={manifest.apkUrl || '#'}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl bg-gold px-5 py-3 text-sm font-bold text-slate-950 shadow-glowGold hover:bg-yellow-300"
               >
                 <Download className="h-4 w-4" />
@@ -74,83 +131,134 @@ export const DownloadView: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-borderSubtle bg-elevated p-4 font-mono text-xs space-y-2 md:w-80">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Package ID</span>
-              <span className="text-slate-100">com.movegrades.app</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Version</span>
-              <span className="text-gold">{manifest.version} (code {manifest.versionCode})</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">APK Size</span>
-              <span className="text-slate-100" id="apk-size-value">
-                {manifest.apkSize || '9.69 MB (10,164,815 bytes)'}
-              </span>
-            </div>
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-slate-400">SHA-256 Checksum</span>
-                <button
-                  type="button"
-                  onClick={() => void handleCopyHash()}
-                  className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:text-gold"
-                >
-                  {copiedHash ? (
-                    <>
-                      <Check className="h-3 w-3 text-best" /> Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" /> Copy
-                    </>
-                  )}
-                </button>
+          <div className="flex flex-col gap-3 md:w-80">
+            <div className="space-y-2 rounded-2xl border border-borderSubtle bg-elevated p-4 font-mono text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Package ID</span>
+                <span className="text-slate-100">{SITE_CONFIG.androidPackageId}</span>
               </div>
-              <div className="mt-1 break-all text-[10px] text-best" id="apk-sha256-value">
-                {manifest.sha256 ||
-                  'b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea'}
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">Version</span>
+                <span className="text-gold">
+                  {manifest.version} (code {manifest.versionCode})
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-400">APK Size</span>
+                <span className="text-right text-slate-100" id="apk-size-value">
+                  {manifest.apkSize || '9.69 MB (10,164,815 bytes)'}
+                </span>
+              </div>
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">SHA-256 Checksum</span>
+                  <button
+                    type="button"
+                    onClick={() => void handleCopyHash()}
+                    className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[10px] font-bold text-slate-200 hover:text-gold"
+                  >
+                    {copiedHash ? (
+                      <>
+                        <Check className="h-3 w-3 text-best" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" /> Copy
+                      </>
+                    )}
+                  </button>
+                </div>
+                <div className="mt-1 break-all text-[10px] text-best" id="apk-sha256-value">
+                  {manifest.sha256 ||
+                    'b6347e2a1b2f409cc8bcc1095e49922ccd9ad659f55548057e8c7f5cdd1640ea'}
+                </div>
               </div>
             </div>
+
+            {qrDataUrl && (
+              <div className="flex items-center gap-3 rounded-2xl border border-borderSubtle bg-elevated p-3">
+                <img
+                  src={qrDataUrl}
+                  alt={`QR code linking to MoveGrades v${manifest.version} Android APK download`}
+                  width={84}
+                  height={84}
+                  className="h-20 w-20 shrink-0 rounded-lg bg-white p-1"
+                />
+                <div className="text-xs leading-snug text-slate-300">
+                  <div className="font-bold text-white">Scan on Phone</div>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Opens the official GitHub Releases download URL directly.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-3">
+        <div className="space-y-3 rounded-2xl border border-borderSubtle bg-surface p-5">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <ListChecks className="h-5 w-5 text-gold" />
+            Install Steps (Android 6.0+)
+          </div>
+          <ol className="list-decimal space-y-2 pl-5 text-xs text-slate-300">
+            <li>Tap the download button above (or scan the QR code on your Android phone).</li>
+            <li>Optional: verify the SHA-256 checksum matches the hash listed above.</li>
+            <li>Open the downloaded APK and allow &ldquo;Install unknown apps&rdquo; for your browser if prompted.</li>
+            <li>If Play Protect warns about an unrecognized developer, tap <strong>&ldquo;Install anyway&rdquo;</strong>.</li>
+          </ol>
+        </div>
+
+        <div className="space-y-3 rounded-2xl border border-borderSubtle bg-surface p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <Cpu className="h-5 w-5 text-gold" />
-            Offline Stockfish 19 Highlights
+            Offline Highlights &amp; Security
           </div>
           <ul className="space-y-2 text-xs text-slate-300">
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-best" />
-              Single-threaded Stockfish 19 lite-single WASM (~1.8 MB) embedded natively
+              Single-threaded Stockfish 19 lite-single WASM (~1.8 MB) bundled inside
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-best" />
-              Swipe left/right on the board to step through moves with haptic cues
+              JSON Export &amp; Import/Restore so your games survive reinstalls
             </li>
             <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-best" />
-              Automatic non-blocking update check against {SITE_CONFIG.updateUrl.replace(/^https?:\/\//i, '')}
+              <ShieldCheck className="h-4 w-4 shrink-0 text-gold" />
+              Update check reads{' '}
+              <span className="break-all font-mono text-[10px]">
+                {SITE_CONFIG.updateUrl.replace(/^https?:\/\//i, '')}
+              </span>
             </li>
           </ul>
         </div>
-
-        <div className="rounded-2xl border border-gold/30 bg-surface p-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-gold">
-            <ShieldCheck className="h-5 w-5" />
-            Quick Android Install Tip
-          </div>
-          <p className="text-xs leading-relaxed text-slate-300">
-            If Android asks, tap <strong>&ldquo;Install anyway&rdquo;</strong> — Play Protect flags
-            direct APKs from new developers until enough installs accumulate. You can verify the
-            exact SHA-256 checksum above before installing.
-          </p>
-        </div>
       </div>
+
+      {/* Changelog */}
+      <section className="space-y-4 rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-base font-bold text-white">
+          <History className="h-5 w-5 text-gold" />
+          Changelog
+        </div>
+        <div className="space-y-4">
+          {CHANGELOG.map((entry) => (
+            <div key={entry.version} className="rounded-xl border border-borderSubtle bg-elevated p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono text-sm font-extrabold text-gold">v{entry.version}</div>
+                <span className="text-[11px] font-semibold text-slate-400">
+                  {entry.date} • {entry.status}
+                </span>
+              </div>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-300">
+                {entry.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };
