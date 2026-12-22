@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   CheckCircle2,
   Cloud,
@@ -10,6 +10,7 @@ import {
   ShieldAlert,
   Sun,
   Trash2,
+  Upload,
   Volume2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -21,6 +22,11 @@ import { downloadTextFile } from '../services/exportService';
 import { EngineCheckResult, stockfishService } from '../services/stockfishService';
 import { storageService } from '../services/storageService';
 import { BoardThemeId } from '../types/chess';
+import {
+  MAX_BACKUP_BYTES,
+  ValidatedBackupPayload,
+  validateBackupJson,
+} from '../utils/backupValidator';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -42,6 +48,11 @@ export const SettingsView: React.FC = () => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+  const [pendingBackup, setPendingBackup] = useState<ValidatedBackupPayload | null>(null);
+  const [restoreMode, setRestoreMode] = useState<'merge' | 'replace'>('merge');
+  const [restoreBusy, setRestoreBusy] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleEngineCheck = async () => {
     setCheckingEngine(true);
@@ -56,7 +67,58 @@ export const SettingsView: React.FC = () => {
   const handleExportJson = async () => {
     const json = await storageService.exportAllUserData();
     downloadTextFile(`movegrades-export-${Date.now()}.json`, json, 'application/json');
-    setStatusMsg('Exported all MoveGrades data as JSON.');
+    setRestoreError(null);
+    setStatusMsg('Exported all MoveGrades data as JSON (schemaVersion 1).');
+  };
+
+  const handlePickBackupFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    setStatusMsg(null);
+    setRestoreError(null);
+    setPendingBackup(null);
+    if (!file) return;
+
+    if (file.size > MAX_BACKUP_BYTES) {
+      setRestoreError(
+        `Backup file exceeds the maximum allowed size (${Math.round(MAX_BACKUP_BYTES / (1024 * 1024))} MB).`,
+      );
+      return;
+    }
+
+    try {
+      const text = await file.text();
+      const result = validateBackupJson(text, file.size);
+      if (!result.ok) {
+        setRestoreError(result.error);
+        return;
+      }
+      setPendingBackup(result.data);
+      setRestoreMode('merge');
+    } catch {
+      setRestoreError('Could not read the selected backup file.');
+    }
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingBackup) return;
+    setRestoreBusy(true);
+    setRestoreError(null);
+    try {
+      const counts = await storageService.restoreUserData(pendingBackup, restoreMode);
+      updatePreferences(storageService.getPreferences());
+      await refreshAnalyses();
+      refreshBlunderBank();
+      refreshBrilliantBank();
+      setPendingBackup(null);
+      setStatusMsg(
+        `Restored backup (${restoreMode}): ${counts.analyses} games, ${counts.blunders} blunders, ${counts.brilliants} brilliants.`,
+      );
+    } catch {
+      setRestoreError('Restore failed while saving local data.');
+    } finally {
+      setRestoreBusy(false);
+    }
   };
 
   const handleDeleteAll = async () => {
@@ -280,6 +342,23 @@ export const SettingsView: React.FC = () => {
             Export My Data (JSON)
           </button>
 
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-4 py-2 text-xs font-bold text-slate-100 hover:border-gold/40"
+          >
+            <Upload className="h-4 w-4 text-best" />
+            Import / Restore Backup (JSON)
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={(e) => void handlePickBackupFile(e)}
+            className="hidden"
+            aria-label="Choose MoveGrades backup JSON file"
+          />
+
           {!confirmDelete ? (
             <button
               type="button"
@@ -310,6 +389,94 @@ export const SettingsView: React.FC = () => {
             </div>
           )}
         </div>
+
+        {restoreError && <p className="text-xs font-semibold text-blunder">{restoreError}</p>}
+
+        {pendingBackup && (
+          <div className="space-y-3 rounded-xl border border-gold/40 bg-elevated p-4 text-xs">
+            <div className="font-bold text-white">
+              Backup Preview (schema v{pendingBackup.summary.schemaVersion})
+            </div>
+            <p className="text-slate-400">
+              Exported: {new Date(pendingBackup.summary.exportedAt).toLocaleString()}
+            </p>
+            <div className="grid grid-cols-3 gap-2 font-mono">
+              <div className="rounded-lg bg-surface p-2 text-center">
+                <div className="text-base font-extrabold text-gold">
+                  {pendingBackup.summary.analysesCount}
+                </div>
+                <div className="text-[10px] text-slate-400">Games</div>
+              </div>
+              <div className="rounded-lg bg-surface p-2 text-center">
+                <div className="text-base font-extrabold text-blunder">
+                  {pendingBackup.summary.blundersCount}
+                </div>
+                <div className="text-[10px] text-slate-400">Blunders</div>
+              </div>
+              <div className="rounded-lg bg-surface p-2 text-center">
+                <div className="text-base font-extrabold text-brilliant">
+                  {pendingBackup.summary.brilliantsCount}
+                </div>
+                <div className="text-[10px] text-slate-400">Brilliants</div>
+              </div>
+            </div>
+            {(pendingBackup.summary.chessComUsername || pendingBackup.summary.lichessUsername) && (
+              <p className="text-slate-300">
+                Linked profiles:{' '}
+                {pendingBackup.summary.chessComUsername
+                  ? `Chess.com (${pendingBackup.summary.chessComUsername})`
+                  : ''}{' '}
+                {pendingBackup.summary.lichessUsername
+                  ? `Lichess (${pendingBackup.summary.lichessUsername})`
+                  : ''}
+              </p>
+            )}
+            <fieldset className="flex flex-wrap gap-3">
+              <legend className="mb-1 text-[11px] font-semibold text-slate-300">
+                Restore mode
+              </legend>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-slate-200">
+                <input
+                  type="radio"
+                  name="restore-mode"
+                  checked={restoreMode === 'merge'}
+                  onChange={() => setRestoreMode('merge')}
+                />
+                Merge with existing data
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-blunder">
+                <input
+                  type="radio"
+                  name="restore-mode"
+                  checked={restoreMode === 'replace'}
+                  onChange={() => setRestoreMode('replace')}
+                />
+                Replace all local data
+              </label>
+            </fieldset>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={restoreBusy}
+                onClick={() => void handleConfirmRestore()}
+                className="rounded-lg bg-gold px-4 py-1.5 font-bold text-slate-950 hover:bg-yellow-300 disabled:opacity-60"
+              >
+                {restoreBusy
+                  ? 'Restoring...'
+                  : restoreMode === 'replace'
+                    ? 'Confirm Replace'
+                    : 'Confirm Merge'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPendingBackup(null)}
+                className="rounded-lg border border-borderSubtle bg-surface px-3 py-1.5 text-slate-200"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
 
         {statusMsg && <p className="text-xs text-best">{statusMsg}</p>}
 

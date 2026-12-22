@@ -5,6 +5,7 @@ import {
   LinkedProfiles,
   UserPreferences,
 } from '../types/chess';
+import { BACKUP_SCHEMA_VERSION, ValidatedBackupPayload } from '../utils/backupValidator';
 
 const DB_NAME = 'movegrades_db';
 const DB_VERSION = 1;
@@ -209,6 +210,7 @@ export const storageService = {
   async exportAllUserData(): Promise<string> {
     const analyses = await this.listAnalyses();
     const payload = {
+      schemaVersion: BACKUP_SCHEMA_VERSION,
       exportedAt: new Date().toISOString(),
       app: 'MoveGrades',
       preferences: this.getPreferences(),
@@ -218,6 +220,66 @@ export const storageService = {
       analyses,
     };
     return JSON.stringify(payload, null, 2);
+  },
+
+  async restoreUserData(
+    backup: ValidatedBackupPayload,
+    mode: 'merge' | 'replace',
+  ): Promise<{ analyses: number; blunders: number; brilliants: number }> {
+    if (mode === 'replace') {
+      await this.clearAllLocalData();
+    }
+
+    const mergedPrefs: UserPreferences = {
+      ...DEFAULT_PREFERENCES,
+      ...(mode === 'merge' ? this.getPreferences() : {}),
+      ...(backup.preferences as Partial<UserPreferences>),
+    };
+    this.savePreferences(mergedPrefs);
+
+    const existingProfiles = this.getLinkedProfiles();
+    const mergedProfiles: LinkedProfiles =
+      mode === 'replace'
+        ? { ...backup.linkedProfiles }
+        : {
+            chessComUsername:
+              backup.linkedProfiles.chessComUsername || existingProfiles.chessComUsername,
+            lichessUsername:
+              backup.linkedProfiles.lichessUsername || existingProfiles.lichessUsername,
+          };
+    this.saveLinkedProfiles(mergedProfiles);
+
+    const mergeById = <T extends { id: string }>(existing: T[], incoming: T[]): T[] => {
+      if (mode === 'replace') return incoming;
+      const map = new Map<string, T>();
+      for (const item of existing) map.set(item.id, item);
+      for (const item of incoming) map.set(item.id, item);
+      return Array.from(map.values());
+    };
+
+    const nextBlunders = mergeById<BlunderBankItem>(
+      this.getBlunderBank(),
+      backup.blunderBank as unknown as BlunderBankItem[],
+    );
+    this.saveBlunderBank(nextBlunders);
+
+    const nextBrilliants = mergeById<BrilliantBankItem>(
+      this.getBrilliantBank(),
+      backup.brilliantBank as unknown as BrilliantBankItem[],
+    );
+    this.saveBrilliantBank(nextBrilliants);
+
+    const incomingAnalyses = backup.analyses as unknown as GameAnalysis[];
+    for (const analysis of incomingAnalyses) {
+      await this.saveAnalysis(analysis);
+    }
+
+    const totalAnalyses = (await this.listAnalyses()).length;
+    return {
+      analyses: totalAnalyses,
+      blunders: nextBlunders.length,
+      brilliants: nextBrilliants.length,
+    };
   },
 
   async clearAllLocalData(): Promise<void> {

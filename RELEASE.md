@@ -49,10 +49,7 @@ $apksigner = (Get-ChildItem "$env:LOCALAPPDATA\Android\Sdk\build-tools" -Recurse
 ## 2. User Data Backup & Restore Check (CRITICAL if Switching Keys)
 
 Audit finding in `src/pages/SettingsView.tsx` and `src/services/storageService.ts`:
-- **Export IS implemented:** `Settings → Your Data & Legal → Export My Data (JSON)` calls `storageService.exportAllUserData()` and downloads a JSON file containing `preferences`, `linkedProfiles`, `blunderBank`, `brilliantBank`, and `analyses`.
-- **Import / Restore is NOT implemented yet:** There is currently **no** `importAllUserData()` or "Restore Backup (JSON)" button in `SettingsView.tsx`.
-
-**Recommendation before any key-switch release:** Add a small **Import / Restore Backup (JSON)** button next to Export in `SettingsView.tsx` that validates the schema, merges or restores `preferences`, `linkedProfiles`, `blunderBank`, `brilliantBank`, and `analyses`, and reports how many games/puzzles were restored. That way users affected by a signing-key change can back up on `v1.0.0`, reinstall `v1.0.1`, and restore safely.
+- **Export & Import / Restore ARE implemented:** `Settings → Your Data & Legal` includes both **Export My Data (JSON)** (`schemaVersion: 1`) and **Import / Restore Backup (JSON)** with file-size cap (`10 MB`), schema/type validation, prototype-pollution guards, preview counts, Merge/Replace choice, and a confirm step.
 
 ---
 
