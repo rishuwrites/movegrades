@@ -9,6 +9,7 @@ import {
   Cloud,
   Download,
   Gamepad2,
+  GraduationCap,
   HelpCircle,
   Home,
   Info,
@@ -36,6 +37,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Home', icon: Home },
   { to: '/import', label: 'Import Games', icon: Download },
   { to: '/analyze', label: 'Game Review', icon: Activity },
+  { to: '/learn', label: 'Learn', icon: GraduationCap },
   { to: '/mistakes', label: 'Blunder Bank', icon: Archive },
   { to: '/brilliants', label: 'Brilliant Bank', icon: Sparkles },
   { to: '/benchmark', label: 'Accuracy Benchmark', icon: BarChart3 },
@@ -357,6 +359,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </a>
             <Link to="/features" className="hover:text-gold">
               Features
+            </Link>
+            <Link to="/learn" className="hover:text-gold">
+              Learn
             </Link>
             <Link to="/how-it-works" className="hover:text-gold">
               How It Works

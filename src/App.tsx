@@ -17,6 +17,7 @@ import { FeaturesView } from './pages/FeaturesView';
 import { HomeView } from './pages/HomeView';
 import { HowItWorksView } from './pages/HowItWorksView';
 import { ImportView } from './pages/ImportView';
+import { LearnView } from './pages/LearnView';
 import { MistakesView } from './pages/MistakesView';
 import { NotFoundView } from './pages/NotFoundView';
 import { OpeningsView } from './pages/OpeningsView';
@@ -38,6 +39,7 @@ export const App: React.FC = () => {
               <Route path="/features" element={<FeaturesView />} />
               <Route path="/how-it-works" element={<HowItWorksView />} />
               <Route path="/import" element={<ImportView />} />
+              <Route path="/learn" element={<LearnView />} />
               <Route path="/analyze" element={<AnalyzeView />} />
               <Route path="/mistakes" element={<MistakesView />} />
               <Route path="/brilliants" element={<BrilliantsView />} />

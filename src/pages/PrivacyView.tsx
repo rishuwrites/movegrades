@@ -41,7 +41,8 @@ export const PrivacyView: React.FC = () => (
             linked usernames (<code>mg_linked_profiles_v1</code>), Blunder Bank progress (
             <code>mg_blunder_bank_v1</code>), Brilliant Bank (<code>mg_brilliant_bank_v1</code>),
             last sync timestamp (<code>mg_last_sync_v1</code>), interstitial cooldown timestamp (
-            <code>mg_last_interstitial_v1</code>), and analysis fallback cache (
+            <code>mg_last_interstitial_v1</code>), language preference (<code>mg_lang_v1</code>),
+            Learn Academy progress (<code>mg_learn_progress_v1</code>), and analysis fallback cache (
             <code>mg_analyses_fallback_v1</code>).
           </li>
         </ul>

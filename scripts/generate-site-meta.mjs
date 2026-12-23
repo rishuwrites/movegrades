@@ -8,6 +8,7 @@ export const SITEMAP_ROUTES = [
   { path: '/features', changefreq: 'weekly', priority: '0.9' },
   { path: '/how-it-works', changefreq: 'monthly', priority: '0.8' },
   { path: '/import', changefreq: 'weekly', priority: '0.9' },
+  { path: '/learn', changefreq: 'weekly', priority: '0.9' },
   { path: '/analyze', changefreq: 'weekly', priority: '0.9' },
   { path: '/mistakes', changefreq: 'weekly', priority: '0.8' },
   { path: '/brilliants', changefreq: 'weekly', priority: '0.8' },
