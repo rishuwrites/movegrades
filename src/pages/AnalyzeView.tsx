@@ -28,6 +28,7 @@ import { Link } from 'react-router-dom';
 import { BoardArrow, ChessBoard } from '../components/ChessBoard';
 import { EvalBar } from '../components/EvalBar';
 import { EvalGraph } from '../components/EvalGraph';
+import { MoveBadge } from '../components/MoveBadge';
 import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from '../config/themes';
 import { useApp } from '../context/useApp';
 import { DEMO_GAMES } from '../data/demoGames';
@@ -596,13 +597,8 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                       key={c}
                       className="grid grid-cols-3 items-center rounded-md px-1.5 py-0.5 text-xs"
                     >
-                      <span className="flex items-center gap-1.5 font-semibold text-slate-200">
-                        <span
-                          className="inline-flex h-4 w-4 items-center justify-center rounded-full font-mono text-[9px] font-bold text-slate-950"
-                          style={{ backgroundColor: meta.color }}
-                        >
-                          {meta.symbol}
-                        </span>
+                      <span className="flex items-center gap-2 font-semibold text-slate-200">
+                        <MoveBadge classification={c} size="sm" />
                         {meta.label}
                       </span>
                       <span className="text-center font-mono font-bold text-slate-100">
@@ -717,17 +713,7 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                           }`}
                         >
                           <span>{m.san}</span>
-                          <span
-                            className="text-[10px]"
-                            style={{
-                              color:
-                                ply === m.ply
-                                  ? '#0F172A'
-                                  : CLASSIFICATION_META[m.classification].color,
-                            }}
-                          >
-                            {CLASSIFICATION_META[m.classification].symbol}
-                          </span>
+                          <MoveBadge classification={m.classification} size="xs" />
                         </button>
                       ) : (
                         <span key={idx} />
@@ -818,11 +804,9 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                       Best move for {activeRetryMove.color === 'w' ? 'White' : 'Black'}?
                     </div>
                   </div>
-                  <span
-                    style={{ color: CLASSIFICATION_META[activeRetryMove.classification].color }}
-                    className="font-mono text-xs font-extrabold"
-                  >
-                    {activeRetryMove.san} ({CLASSIFICATION_META[activeRetryMove.classification].symbol})
+                  <span className="inline-flex items-center gap-1.5 font-mono text-xs font-extrabold text-slate-100">
+                    <MoveBadge classification={activeRetryMove.classification} size="xs" />
+                    {activeRetryMove.san}
                   </span>
                 </div>
 
@@ -985,14 +969,7 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
               </>
             ) : currentMove ? (
               <>
-                <div
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-black text-slate-950"
-                  style={{
-                    backgroundColor: CLASSIFICATION_META[currentMove.classification].color,
-                  }}
-                >
-                  {CLASSIFICATION_META[currentMove.classification].symbol}
-                </div>
+                <MoveBadge classification={currentMove.classification} size="lg" ring />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate text-xs font-extrabold text-white">
@@ -1141,20 +1118,8 @@ const AnalyzeStudio: React.FC<AnalyzeStudioProps> = ({
                           : 'text-slate-300 hover:bg-elevated'
                       }`}
                     >
+                      <MoveBadge classification={m.classification} size="xs" />
                       <span>{m.san}</span>
-                      {(m.classification === 'brilliant' ||
-                        m.classification === 'great' ||
-                        m.classification === 'inaccuracy' ||
-                        m.classification === 'mistake' ||
-                        m.classification === 'miss' ||
-                        m.classification === 'blunder') && (
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor: CLASSIFICATION_META[m.classification].color,
-                          }}
-                        />
-                      )}
                     </button>
                   </React.Fragment>
                 );

@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Archive, CheckCircle2, HelpCircle, Sparkles, Trash2 } from 'lucide-react';
 import { ChessBoard } from '../components/ChessBoard';
 import { AdBanner } from '../components/AdBanner';
+import { MoveBadge } from '../components/MoveBadge';
 import { CLASSIFICATION_META } from '../config/themes';
 import { useApp } from '../context/useApp';
 import { adService } from '../services/adService';
@@ -124,11 +125,8 @@ export const MistakesView: React.FC = () => {
           <div className="space-y-4 lg:col-span-6">
             <div className="rounded-2xl border border-borderSubtle bg-surface p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span
-                  style={{ color: CLASSIFICATION_META[activeItem.classification].color }}
-                  className="font-mono text-xs font-extrabold uppercase"
-                >
-                  {CLASSIFICATION_META[activeItem.classification].symbol}{' '}
+                <span className="inline-flex items-center gap-1.5 font-mono text-xs font-extrabold uppercase text-slate-100">
+                  <MoveBadge classification={activeItem.classification} size="xs" />
                   {CLASSIFICATION_META[activeItem.classification].label} • {activeItem.evalDropLabel}
                 </span>
                 <span className="font-mono text-xs text-slate-400">

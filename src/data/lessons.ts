@@ -1,4 +1,10 @@
-export type LearnTrackId = 'fundamentals' | 'tactics' | 'openings' | 'endgames';
+export type LearnTrackId =
+  | 'new-to-chess'
+  | 'fundamentals'
+  | 'tactics'
+  | 'openings'
+  | 'checkmates'
+  | 'endgames';
 
 export interface LearnTrack {
   id: LearnTrackId;
@@ -29,6 +35,13 @@ export interface LearnLesson {
 
 export const LEARN_TRACKS: LearnTrack[] = [
   {
+    id: 'new-to-chess',
+    title: 'New to Chess',
+    subtitle: 'How every piece moves, captures, promotes & protects your king',
+    level: 'Beginner',
+    color: '#96BC4B',
+  },
+  {
     id: 'fundamentals',
     title: 'Fundamentals',
     subtitle: 'Center control, piece activity, king safety & your first checkmates',
@@ -50,15 +63,138 @@ export const LEARN_TRACKS: LearnTrack[] = [
     color: '#F5C518',
   },
   {
+    id: 'checkmates',
+    title: 'Checkmate Patterns',
+    subtitle: 'Classic forcing mating nets you will spot instantly in real games',
+    level: 'Intermediate',
+    color: '#FF7769',
+  },
+  {
     id: 'endgames',
     title: 'Endgame Mastery',
     subtitle: 'Opposition, passed pawns, rook cut-offs & clean checkmate technique',
     level: 'Intermediate',
-    color: '#FF9F43',
+    color: '#E58F2A',
   },
 ];
 
 export const LEARN_LESSONS: LearnLesson[] = [
+  // --- TRACK 0: NEW TO CHESS ---
+  {
+    id: 'new-01-pawn-move',
+    track: 'new-to-chess',
+    order: 1,
+    title: 'How Pawns Move & Capture',
+    concept: 'The Pawn',
+    difficulty: 'Beginner',
+    xp: 20,
+    fen: '4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Pawns march straight forward, but they capture one square diagonally! Capture Black’s pawn on d5.',
+    hint: 'Move your e4 pawn diagonally onto d5.',
+    hintSquares: ['e4', 'd5'],
+    acceptedUci: ['e4d5'],
+    bestSan: 'exd5',
+    successNote: 'Yes! Pawns move forward to empty squares, yet capture diagonally forward.',
+    wrongNote: 'Remember: pawns capture diagonally, not straight ahead.',
+  },
+  {
+    id: 'new-02-rook-move',
+    track: 'new-to-chess',
+    order: 2,
+    title: 'Rooks Rule Open Files',
+    concept: 'The Rook',
+    difficulty: 'Beginner',
+    xp: 20,
+    fen: '4k3/8/8/8/4n3/8/8/R3K3 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Rooks slide any number of squares horizontally or vertically. Lift your rook up the open a-file to attack Black’s knight on e4!',
+    hint: 'Slide your rook straight up the a-file to a4.',
+    hintSquares: ['a1', 'a4'],
+    acceptedUci: ['a1a4'],
+    bestSan: 'Ra4',
+    successNote: 'Nice! Rooks glide in straight lines along ranks and files — now you attack the knight on e4.',
+    wrongNote: 'Try moving the rook straight up the a-file to target the e4 knight along the 4th rank.',
+  },
+  {
+    id: 'new-03-bishop-move',
+    track: 'new-to-chess',
+    order: 3,
+    title: 'Bishops Glide on Diagonals',
+    concept: 'The Bishop',
+    difficulty: 'Beginner',
+    xp: 20,
+    fen: '4k3/8/8/8/5r2/8/8/2B1K3 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'A bishop stays on the same color squares all game, sweeping diagonally across the board. Capture the undefended rook!',
+    hint: 'Follow the dark diagonal from c1 up to f4.',
+    hintSquares: ['c1', 'f4'],
+    acceptedUci: ['c1f4'],
+    bestSan: 'Bxf4',
+    successNote: 'Great! Bishops are long-range diagonal strikers — never leave rooks sitting on open diagonals.',
+    wrongNote: 'Check the dark-squared diagonal pointing from c1 toward f4.',
+  },
+  {
+    id: 'new-04-knight-jump',
+    track: 'new-to-chess',
+    order: 4,
+    title: 'Knights Jump in an L-Shape',
+    concept: 'The Knight',
+    difficulty: 'Beginner',
+    xp: 20,
+    fen: '4k3/8/3p1p2/4b3/8/3N4/8/4K3 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'The knight is the only piece that leaps over other pieces, moving 2 squares one way and 1 square perpendicular. Jump right in to capture the bishop!',
+    hint: 'Move the d3 knight two squares up and one square right to e5.',
+    hintSquares: ['d3', 'e5'],
+    acceptedUci: ['d3e5'],
+    bestSan: 'Nxe5',
+    successNote: 'Nice leap! Knights thrive in closed positions because pawns cannot block their jump.',
+    wrongNote: 'Look for an L-shaped jump from d3 that captures Black’s bishop on e5.',
+  },
+  {
+    id: 'new-05-queen-capture',
+    track: 'new-to-chess',
+    order: 5,
+    title: 'The Mighty Queen',
+    concept: 'The Queen',
+    difficulty: 'Beginner',
+    xp: 20,
+    fen: '4k3/8/8/8/7n/8/8/4K2Q w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'The queen combines the power of both rook and bishop. Capture the undefended knight along the h-file!',
+    hint: 'Move the queen straight up the h-file to h4.',
+    hintSquares: ['h1', 'h4'],
+    acceptedUci: ['h1h4'],
+    bestSan: 'Qxh4',
+    successNote: 'Captured cleanly! Your queen dominates files, ranks, and diagonals.',
+    wrongNote: 'Slide the queen straight up the h-file to capture the knight on h4.',
+  },
+  {
+    id: 'new-06-pawn-promotion',
+    track: 'new-to-chess',
+    order: 6,
+    title: 'Promote Your Pawn to a Queen',
+    concept: 'Promotion',
+    difficulty: 'Beginner',
+    xp: 25,
+    fen: '7k/3P4/8/8/8/8/8/4K3 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'When a pawn reaches the opposite end of the board (the 8th rank for White), it transforms into a queen, rook, bishop, or knight! Promote right now.',
+    hint: 'Push the d7 pawn to d8 and choose the queen.',
+    hintSquares: ['d7', 'd8'],
+    acceptedUci: ['d7d8q', 'd7d8r'],
+    bestSan: 'd8=Q+',
+    successNote: 'Promotion! Getting a new queen usually decides the game immediately.',
+    wrongNote: 'Push your pawn from d7 onto d8 to promote it.',
+  },
+
   // --- TRACK 1: FUNDAMENTALS ---
   {
     id: 'fund-01-center-pawn',
@@ -345,7 +481,126 @@ export const LEARN_LESSONS: LearnLesson[] = [
     wrongNote: 'Take full space in the center by pushing d2-d4.',
   },
 
-  // --- TRACK 4: ENDGAME MASTERY ---
+  // --- TRACK 4: CHECKMATE PATTERNS ---
+  {
+    id: 'mate-01-kiss-of-death',
+    track: 'checkmates',
+    order: 1,
+    title: 'Queen Supported by King',
+    concept: 'Direct Mate',
+    difficulty: 'Beginner',
+    xp: 35,
+    fen: '4k3/8/4K3/8/8/8/8/Q7 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Your king stands directly opposite Black’s king, sealing all three escape squares on the 7th rank. Deliver checkmate in one!',
+    hint: 'Slide the queen straight up the a-file to a8.',
+    hintSquares: ['a1', 'a8'],
+    acceptedUci: ['a1a8'],
+    bestSan: 'Qa8#',
+    successNote:
+      'Checkmate! Your queen attacks the king along the back rank while your king guards d7, e7, and f7.',
+    wrongNote: 'Move the queen straight up the a-file to the 8th rank.',
+  },
+  {
+    id: 'mate-02-bishop-queen-mate',
+    track: 'checkmates',
+    order: 2,
+    title: 'Bishop & Queen Battery Attack',
+    concept: 'Diagonal Battery',
+    difficulty: 'Beginner',
+    xp: 40,
+    fen: '6k1/5ppp/8/8/2B5/5Q2/5PPP/6K1 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Your queen and bishop aim together at f7, defended only by the king. Strike f7 to force a decisive checkmate sequence!',
+    hint: 'Capture on f7 with your queen, backed up by the bishop on c4.',
+    hintSquares: ['f3', 'f7'],
+    acceptedUci: ['f3f7'],
+    bestSan: 'Qxf7+',
+    successNote:
+      'Crushing battery attack! After Kh8, Qf8# (or Qe8#) is unavoidable checkmate on the back rank.',
+    wrongNote: 'Look at the f7 square targeted by both your queen and bishop.',
+  },
+  {
+    id: 'mate-03-knight-queen-mate',
+    track: 'checkmates',
+    order: 3,
+    title: 'Queen & Knight Corner Mate',
+    concept: 'Knight Support',
+    difficulty: 'Intermediate',
+    xp: 45,
+    fen: '6rk/7p/5N2/8/8/8/7Q/5K2 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Black’s rook blocks g8 and your knight guards h7. Deliver checkmate directly in front of Black’s cornered king!',
+    hint: 'Capture the h7 pawn with your queen — your knight protects it!',
+    hintSquares: ['h2', 'h7'],
+    acceptedUci: ['h2h7'],
+    bestSan: 'Qxh7#',
+    successNote:
+      'Checkmate! The knight on f6 defends h7, and Black’s rook blocks the only escape square on g8.',
+    wrongNote: 'Look closely at the h7 pawn supported by your f6 knight.',
+  },
+  {
+    id: 'mate-04-arab-mate',
+    track: 'checkmates',
+    order: 4,
+    title: 'The Arabian Checkmate',
+    concept: 'Rook & Knight Mate',
+    difficulty: 'Intermediate',
+    xp: 50,
+    fen: '7k/R7/5N2/8/8/8/8/6K1 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'One of the oldest checkmate patterns in chess! Your knight on f6 protects h7 and covers g8. Deliver checkmate with your rook!',
+    hint: 'Slide your rook across the 7th rank to h7.',
+    hintSquares: ['a7', 'h7'],
+    acceptedUci: ['a7h7'],
+    bestSan: 'Rh7#',
+    successNote: 'Classic Arabian Mate! The knight protects h7 and covers g8 while the rook mates.',
+    wrongNote: 'Use your knight’s protection of h7 to deliver checkmate with the rook.',
+  },
+  {
+    id: 'mate-05-smothered-mate',
+    track: 'checkmates',
+    order: 5,
+    title: 'Smothered Checkmate',
+    concept: 'Smothered Mate',
+    difficulty: 'Intermediate',
+    xp: 55,
+    fen: '6rk/6pp/8/4N3/8/8/8/6K1 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Black’s king is completely boxed in by its own rook and pawns. Deliver checkmate with your knight alone!',
+    hint: 'Jump your e5 knight to f7.',
+    hintSquares: ['e5', 'f7'],
+    acceptedUci: ['e5f7'],
+    bestSan: 'Nf7#',
+    successNote: 'Smothered mate! No piece can capture the knight and Black’s king has zero escape squares.',
+    wrongNote: 'A knight cannot be blocked — check the mating square near h8.',
+  },
+  {
+    id: 'mate-06-rook-king-mate',
+    track: 'checkmates',
+    order: 6,
+    title: 'Box-In Rook Checkmate',
+    concept: 'Opposition Mate',
+    difficulty: 'Beginner',
+    xp: 35,
+    fen: '4k3/8/4K3/8/8/8/8/R7 w - - 0 1',
+    sideToMove: 'w',
+    instruction:
+      'Your king stands directly opposite Black’s king on the 6th rank, sealing all three escape squares on the 7th rank. Finish with the rook!',
+    hint: 'Swing the rook straight up the a-file to a8.',
+    hintSquares: ['a1', 'a8'],
+    acceptedUci: ['a1a8'],
+    bestSan: 'Ra8#',
+    successNote: 'Clean basic checkmate! Opposition + back-rank rook is the foundation of rook endgames.',
+    wrongNote: 'Lift the rook to the 8th rank to deliver checkmate.',
+  },
+
+  // --- TRACK 5: ENDGAME MASTERY ---
   {
     id: 'end-01-opposition',
     track: 'endgames',

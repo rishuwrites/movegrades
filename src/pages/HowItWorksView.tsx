@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Cpu, Info, Layers, Sigma } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { MoveBadge } from '../components/MoveBadge';
 import { CLASSIFICATION_META, CLASSIFICATION_ORDER } from '../config/themes';
 import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
@@ -76,11 +77,7 @@ export const HowItWorksView: React.FC = () => {
               key={id}
               className="flex items-start gap-3 rounded-xl border border-borderSubtle bg-elevated p-3"
             >
-              <span
-                className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-extrabold ${meta.bgClass} ${meta.textClass} ${meta.borderClass}`}
-              >
-                {meta.symbol}
-              </span>
+              <MoveBadge classification={id} size="md" ring />
               <div>
                 <div className="text-xs font-bold text-white">{meta.label}</div>
                 <div className="mt-0.5 text-[11px] leading-snug text-slate-400">

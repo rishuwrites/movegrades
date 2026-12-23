@@ -352,8 +352,8 @@ export const LearnView: React.FC = () => {
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-slate-300">
               {lang === 'hi'
-                ? '18 मौलिक इंटरएक्टिव पाठ — बुनियादी नियम, टैक्टिक्स, ओपनिंग सिद्धांत और एंडगेम। सीधे बोर्ड पर चाल चलें और तुरंत फ़ीडबैक पाएं।'
-                : '18 original interactive lessons across Fundamentals, Tactics, Opening Principles, and Endgames. Make every move on the board with instant coaching feedback — 100% offline.'}
+                ? '30 मौलिक इंटरएक्टिव पाठ — बिल्कुल शुरुआत से एंडगेम और चेकमेट पैटर्न तक। सीधे बोर्ड पर चाल चलें और तुरंत फ़ीडबैक पाएं।'
+                : '30 original interactive lessons from New to Chess to Tactics, Openings, Checkmate Patterns, and Endgames. Make every move on the board with instant feedback — 100% offline.'}
             </p>
             <div className="pt-1">
               <button

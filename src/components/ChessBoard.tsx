@@ -1,7 +1,8 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Chess, Square } from 'chess.js';
 import { getPieceCode, getPieceDataUri, PieceCode } from '../assets/pieces/staunton';
-import { BOARD_THEMES, CLASSIFICATION_META } from '../config/themes';
+import { BOARD_THEMES } from '../config/themes';
+import { MoveBadge } from './MoveBadge';
 import { BoardThemeId, MoveClassification } from '../types/chess';
 
 export interface BoardArrow {
@@ -174,8 +175,6 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
     }
   };
 
-  const badgeMeta = badge ? CLASSIFICATION_META[badge.classification] : null;
-
   return (
     <div
       className={`relative aspect-square select-none overflow-hidden rounded-xl border border-borderSubtle shadow-card ${sizeClass}`}
@@ -268,13 +267,13 @@ export const ChessBoard: React.FC<ChessBoardProps> = ({
               )}
 
               {/* Move Classification Badge */}
-              {badge && badgeMeta && badge.square === sqName && (
-                <span
-                  style={{ backgroundColor: badgeMeta.color }}
-                  className="pointer-events-none absolute right-0.5 top-0.5 z-20 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 font-mono text-[10px] font-extrabold text-slate-950 shadow-md"
-                >
-                  {badgeMeta.symbol}
-                </span>
+              {badge && badge.square === sqName && (
+                <MoveBadge
+                  classification={badge.classification}
+                  size="sm"
+                  ring
+                  className="pointer-events-none absolute right-0.5 top-0.5 z-20 shadow-md"
+                />
               )}
             </button>
           );
