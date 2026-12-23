@@ -27,7 +27,7 @@ const CHANGELOG = [
   {
     version: '1.0.0',
     date: 'December 2026',
-    status: 'Current public release',
+    status: 'Previous release',
     items: [
       'Bundled offline Stockfish 19 lite-single WASM (~1.8 MB)',
       '10 move classifications, MoveGrades Accuracy & coach commentary',
@@ -37,12 +37,13 @@ const CHANGELOG = [
     ],
   },
   {
-    version: '1.0.1 (Planned)',
-    date: 'Pending signing-key confirmation',
-    status: 'Not built yet',
+    version: '1.0.1',
+    date: 'December 2026',
+    status: 'Latest release',
     items: [
+      'Single-screen fixed (100dvh) ChessLens-style Game Review for mobile & laptop',
       'Hardened Android update checker (GitHub repo prefix allow-list + SHA-256 banner)',
-      'Dynamic version reading via @capacitor/app',
+      'Dynamic version reading via @capacitor/app + manual Check for App Update button',
       'Validated JSON Backup Import / Restore with Merge & Replace',
       'Accessibility & mobile navigation polish + Hindi UI for main pages',
     ],

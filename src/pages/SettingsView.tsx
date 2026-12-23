@@ -1,3 +1,5 @@
+import { App as CapApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import React, { useRef, useState } from 'react';
 import {
   CheckCircle2,
@@ -7,6 +9,7 @@ import {
   Moon,
   Palette,
   Play,
+  RefreshCw,
   ShieldAlert,
   Sun,
   Trash2,
@@ -15,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { LinkedProfilesCard } from '../components/LinkedProfilesCard';
+import { SITE_CONFIG } from '../config/site';
 import { BOARD_THEMES } from '../config/themes';
 import { useApp } from '../context/useApp';
 import { authService } from '../services/authService';
@@ -27,6 +31,11 @@ import {
   ValidatedBackupPayload,
   validateBackupJson,
 } from '../utils/backupValidator';
+import {
+  ValidatedUpdateInfo,
+  buildAllowedApkHosts,
+  validateUpdateManifest,
+} from '../utils/updateValidator';
 
 export const SettingsView: React.FC = () => {
   const {
@@ -52,7 +61,50 @@ export const SettingsView: React.FC = () => {
   const [pendingBackup, setPendingBackup] = useState<ValidatedBackupPayload | null>(null);
   const [restoreMode, setRestoreMode] = useState<'merge' | 'replace'>('merge');
   const [restoreBusy, setRestoreBusy] = useState(false);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateMsg, setUpdateMsg] = useState<string | null>(null);
+  const [availableUpdate, setAvailableUpdate] = useState<ValidatedUpdateInfo | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleCheckForUpdate = async () => {
+    setCheckingUpdate(true);
+    setUpdateMsg(null);
+    setAvailableUpdate(null);
+    try {
+      let currentCode = 1;
+      let currentVer = '1.0.0';
+      if (Capacitor.isNativePlatform()) {
+        try {
+          const info = await CapApp.getInfo();
+          if (info.version) currentVer = info.version;
+          const b = Number.parseInt(String(info.build), 10);
+          if (Number.isInteger(b) && b > 0) currentCode = b;
+        } catch {
+          // Use fallback
+        }
+      }
+      const res = await fetch(SITE_CONFIG.updateUrl, { cache: 'no-store' });
+      if (!res.ok) {
+        setUpdateMsg('Could not reach update manifest (check internet connection).');
+        return;
+      }
+      const data: unknown = await res.json();
+      const allowedHosts = buildAllowedApkHosts(
+        SITE_CONFIG.customDomain ? [SITE_CONFIG.customDomain] : [],
+      );
+      const newer = validateUpdateManifest(data, currentCode, allowedHosts);
+      if (newer) {
+        setAvailableUpdate(newer);
+        setUpdateMsg(`Update available: v${newer.version} (you have v${currentVer}).`);
+      } else {
+        setUpdateMsg(`You are up to date (v${currentVer}, code ${currentCode}).`);
+      }
+    } catch {
+      setUpdateMsg('Offline or update check failed. Try again when connected.');
+    } finally {
+      setCheckingUpdate(false);
+    }
+  };
 
   const handleEngineCheck = async () => {
     setCheckingEngine(true);
@@ -335,6 +387,16 @@ export const SettingsView: React.FC = () => {
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
+            disabled={checkingUpdate}
+            onClick={() => void handleCheckForUpdate()}
+            className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-4 py-2 text-xs font-bold text-slate-100 hover:border-gold/40 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-4 w-4 text-gold ${checkingUpdate ? 'animate-spin' : ''}`} />
+            {checkingUpdate ? 'Checking Updates...' : 'Check for App Update'}
+          </button>
+
+          <button
+            type="button"
             onClick={() => void handleExportJson()}
             className="inline-flex items-center gap-2 rounded-xl border border-borderSubtle bg-elevated px-4 py-2 text-xs font-bold text-slate-100 hover:border-gold/40"
           >
@@ -389,6 +451,30 @@ export const SettingsView: React.FC = () => {
             </div>
           )}
         </div>
+
+        {updateMsg && (
+          <div className="space-y-2 rounded-xl border border-borderSubtle bg-elevated p-3 text-xs">
+            <p className={availableUpdate ? 'font-bold text-gold' : 'text-slate-300'}>{updateMsg}</p>
+            {availableUpdate && (
+              <div className="space-y-1.5">
+                {availableUpdate.sha256 && (
+                  <p className="break-all font-mono text-[10px] text-best">
+                    SHA-256: {availableUpdate.sha256}
+                  </p>
+                )}
+                <a
+                  href={availableUpdate.apkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-1.5 font-bold text-slate-950"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Download v{availableUpdate.version} APK
+                </a>
+              </div>
+            )}
+          </div>
+        )}
 
         {restoreError && <p className="text-xs font-semibold text-blunder">{restoreError}</p>}
 

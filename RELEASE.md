@@ -71,11 +71,12 @@ Do **not** bump silently. Only bump right before building the next release (afte
 Run **only after** confirming Section 1 and deciding on the backup/restore feature in Section 2:
 
 ```powershell
-# 1. Run quality checks
+# 1. Run quality checks (use --base=/ for Capacitor Android WebView at https://localhost/)
 npx tsc --noEmit
 npm run lint
 npm test
-npm run build
+npx tsc -b
+npx vite build --base=/
 
 # 2. Sync Capacitor web assets into Android project
 npx cap sync android
