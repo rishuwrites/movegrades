@@ -235,6 +235,46 @@ export const DownloadView: React.FC = () => {
         </div>
       </div>
 
+      {/* Real Device Screenshots */}
+      <section className="space-y-3 rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
+        <div>
+          <h2 className="text-base font-bold text-white">App Screenshots (Redmi 13 5G)</h2>
+          <p className="mt-0.5 text-xs text-slate-400">
+            Real captures from MoveGrades Android v1.0.0 running on a Redmi 13 5G (1080×2460).
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            {
+              file: 'redmi-home.webp',
+              alt: 'MoveGrades v1.0.0 Home screen on Redmi 13 5G',
+            },
+            {
+              file: 'redmi-analyze.webp',
+              alt: 'MoveGrades v1.0.0 Game Review board on Redmi 13 5G',
+            },
+            {
+              file: 'redmi-mistakes.webp',
+              alt: 'MoveGrades v1.0.0 Blunder Bank puzzle drill on Redmi 13 5G',
+            },
+            {
+              file: 'redmi-settings.webp',
+              alt: 'MoveGrades v1.0.0 Settings and Stockfish 19 engine diagnostics on Redmi 13 5G',
+            },
+          ].map((shot) => (
+            <img
+              key={shot.file}
+              src={`${import.meta.env.BASE_URL}screenshots/${shot.file}`}
+              alt={shot.alt}
+              width={540}
+              height={1107}
+              loading="lazy"
+              className="w-full rounded-xl border border-borderSubtle object-cover"
+            />
+          ))}
+        </div>
+      </section>
+
       {/* Changelog */}
       <section className="space-y-4 rounded-2xl border border-borderSubtle bg-surface p-5 sm:p-6">
         <div className="flex items-center gap-2 text-base font-bold text-white">

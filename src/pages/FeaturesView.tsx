@@ -111,6 +111,63 @@ export const FeaturesView: React.FC = () => {
         </Link>
       ))}
     </div>
+
+    <section className="space-y-4 rounded-3xl border border-borderSubtle bg-surface p-5 sm:p-6">
+      <div>
+        <h2 className="text-lg font-bold text-white">Real Android Screenshots (Redmi 13 5G)</h2>
+        <p className="mt-0.5 text-xs text-slate-400">
+          Captured directly from MoveGrades Android v1.0.0 on a Redmi 13 5G (1080×2460). Labels
+          updated in website-v2 (CAPS2 → MoveGrades Accuracy, Chess.com Green/Cream → Classic Green,
+          More → Settings) ship in the next release.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+        {[
+          {
+            file: 'redmi-home.webp',
+            label: 'Home',
+            alt: 'MoveGrades v1.0.0 Home screen on Redmi 13 5G showing offline Stockfish 19 stats',
+          },
+          {
+            file: 'redmi-import.webp',
+            label: 'Import',
+            alt: 'MoveGrades v1.0.0 Universal Game Import screen with depth selector and linked profiles',
+          },
+          {
+            file: 'redmi-analyze.webp',
+            label: 'Game Review',
+            alt: 'MoveGrades v1.0.0 Game Review board with coach note and evaluation bar on Redmi 13 5G',
+          },
+          {
+            file: 'redmi-mistakes.webp',
+            label: 'Blunder Bank',
+            alt: 'MoveGrades v1.0.0 Blunder Bank SM-2 puzzle screen on Redmi 13 5G',
+          },
+          {
+            file: 'redmi-settings.webp',
+            label: 'Settings',
+            alt: 'MoveGrades v1.0.0 Settings screen showing Stockfish 19 lite-single WASM engine status',
+          },
+        ].map((shot) => (
+          <figure
+            key={shot.file}
+            className="overflow-hidden rounded-2xl border border-borderSubtle bg-elevated"
+          >
+            <img
+              src={`${import.meta.env.BASE_URL}screenshots/${shot.file}`}
+              alt={shot.alt}
+              width={540}
+              height={1107}
+              loading="lazy"
+              className="w-full object-cover"
+            />
+            <figcaption className="px-2 py-1.5 text-center text-[11px] font-semibold text-slate-300">
+              {shot.label}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
   </div>
   );
 };
