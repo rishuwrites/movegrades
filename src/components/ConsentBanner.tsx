@@ -1,12 +1,18 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 
 export const ConsentBanner: React.FC = () => {
   const { preferences, updatePreferences } = useApp();
+  const location = useLocation();
 
-  if (preferences.consentStatus !== 'unset' || preferences.adFreePro) {
+  // Never cover the active chessboard during Game Review (ads are not shown on /analyze)
+  if (
+    preferences.consentStatus !== 'unset' ||
+    preferences.adFreePro ||
+    location.pathname === '/analyze'
+  ) {
     return null;
   }
 

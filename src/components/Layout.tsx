@@ -28,7 +28,7 @@ import {
   buildAllowedApkHosts,
   validateUpdateManifest,
 } from '../utils/updateValidator';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useApp } from '../context/useApp';
 import { UI_STRINGS, useLang } from '../i18n/LanguageContext';
 
@@ -66,6 +66,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const { user, firebaseReady, setAuthModalOpen, blunderBank, brilliantBank, nowTs } = useApp();
   const { lang, toggleLang } = useLang();
   const t = UI_STRINGS[lang];
+  const location = useLocation();
+  const isFullScreenReview = location.pathname === '/analyze';
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [updateBanner, setUpdateBanner] = useState<ValidatedUpdateInfo | null>(null);
   const [appVersion, setAppVersion] = useState<string>(FALLBACK_APP_VERSION);
@@ -115,6 +117,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       cancelled = true;
     };
   }, []);
+
+  if (isFullScreenReview) {
+    return (
+      <div className="flex h-[100dvh] w-full flex-col overflow-hidden bg-canvas text-slate-100">
+        {children}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen bg-canvas text-slate-100">
@@ -371,7 +381,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="no-print fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-borderSubtle bg-surface/95 px-2 backdrop-blur-md lg:hidden">
+      <nav className="no-print fixed bottom-0 left-0 right-0 z-30 flex h-16 items-center justify-around border-t border-borderSubtle bg-surface px-2 lg:hidden">
         {MOBILE_TABS.map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}

@@ -17,6 +17,10 @@ export const EvalBar: React.FC<EvalBarProps> = ({
 }) => {
   const whitePercent = cpToWhiteWinProb(cp, mate);
   const label = formatEvalLabel(cp, mate);
+  const compactLabel =
+    mate !== null
+      ? `M${Math.abs(mate)}`
+      : `${cp >= 0 ? '' : '-'}${Math.abs(cp / 100).toFixed(Math.abs(cp / 100) >= 10 ? 0 : 1)}`;
   const whiteLeading = whitePercent >= 50;
 
   if (orientation === 'horizontal') {
@@ -48,7 +52,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({
   }
 
   return (
-    <div className="relative flex h-full min-h-[320px] w-7 flex-col overflow-hidden rounded-lg border border-borderSubtle bg-[#1B1F2A]">
+    <div className="relative flex h-full min-h-0 w-6 shrink-0 flex-col overflow-hidden rounded-md border border-borderSubtle bg-[#1B1F2A] sm:w-7">
       <div
         className="w-full transition-all duration-300"
         style={{
@@ -63,7 +67,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({
         }}
       />
       <span
-        className={`pointer-events-none absolute left-0 right-0 text-center font-mono text-[10px] font-extrabold ${
+        className={`pointer-events-none absolute left-0 right-0 text-center font-mono text-[9px] font-extrabold leading-none ${
           whiteLeading
             ? flipped
               ? 'top-1.5 text-slate-950'
@@ -73,7 +77,7 @@ export const EvalBar: React.FC<EvalBarProps> = ({
               : 'top-1.5 text-slate-100'
         }`}
       >
-        {label}
+        {compactLabel}
       </span>
     </div>
   );
